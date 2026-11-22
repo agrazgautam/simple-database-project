@@ -1,0 +1,5 @@
+# Ignore unwanted files and folder
+
+__pycache__/
+database/__pycache__/
+tests/__pycache__/
