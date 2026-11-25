@@ -91,5 +91,87 @@ def test_recovery_after_restart(tmp_path):
     db.close()
 
 
+def test_recovery_of_updated_value(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+
+    db.set("name", "Agraj")
+    db.set("name", "Gautam")
+
+    db.close()
+
+    db = DatabaseEngine(filename)
+
+    assert db.get("name") == "Gautam"
+    assert len(db.index.entries) == 1
+
+    db.close()
 
 
+def test_recovery_of_deleted_key(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+
+    db.set("name", "Agraj")
+    db.delete("name")
+
+    db.close()
+
+    db = DatabaseEngine(filename)
+
+    assert db.get("name") is None
+    assert db.exists("name") is False
+
+    db.close()
+
+
+def test_empty_database_recovery(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+    db.close()
+
+    db = DatabaseEngine(filename)
+
+    assert db.index.entries == []
+
+    db.close()
+
+
+def test_recovery_from_incomplete_final_record(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+
+    db.set("name", "Agraj")
+    db.close()
+
+    # Simulate an interrupted write.
+    with open(filename, "ab") as database_file:
+        database_file.write(b'["SET", "city", "Den')
+
+    db = DatabaseEngine(filename)
+
+    assert db.get("name") == "Agraj"
+    assert db.get("city") is None
+
+    db.close()
+
+
+def test_unicode_persistence(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+
+    db.set("greeting", "नमस्ते")
+    db.close()
+
+    db = DatabaseEngine(filename)
+
+    # The following unicode word is greeting word in Nepalese
+    assert db.get("greeting") == "नमस्ते"
+
+    db.close()
+    
