@@ -57,6 +57,52 @@ class CommandHandler:
             return f"ERROR: Unknown command '{operation}'."
         
 
-    
+    def _set(self, arguments):
+        """Execute SET key value."""
+
+        if len(arguments) != 2:
+            return "ERROR: Usage: SET <key> <value>"
+
+        key, value = arguments
+
+        self.engine.set(key, value)
+
+        return "OK"
+
+
+    def _get(self, arguments):
+        """Execute GET key."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: GET <key>"
+
+        value = self.engine.get(arguments[0])
+
+        if value is None:
+            return "(nil)"
+
+        return value
+
+
+    def _delete(self, arguments):
+        """Execute DEL key."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: DEL <key>"
+
+        deleted = self.engine.delete(arguments[0])
+
+        return "1" if deleted else "0"
+
+
+    def _exists(self, arguments):
+        """Execute EXISTS key."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: EXISTS <key>"
+
+        exists = self.engine.exists(arguments[0])
+
+        return "1" if exists else "0"
 
 
