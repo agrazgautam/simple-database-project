@@ -45,18 +45,13 @@ class DatabaseEngine:
             if len(record) != 3:
                 raise ValueError("Invalid SET record.")
 
-            key = record[1]
-            value = record[2]
-
-            self.index.set(key, value)
+            self.index.set(record[1], record[2])
 
         elif operation == "DEL":
             if len(record) != 2:
                 raise ValueError("Invalid DEL record.")
 
-            key = record[1]
-
-            self.index.delete(key)
+            self.index.delete(record[1])
 
         else:
             raise ValueError(
@@ -103,7 +98,33 @@ class DatabaseEngine:
 
         return self.index.exists(key)
 
-    
+    def mset(self, pairs):
+        """Store multiple key-value pairs."""
+
+        pairs = list(pairs)
+
+        if not pairs:
+            raise ValueError("MSET requires at least one pair.")
+
+        records = []
+
+        for key, value in pairs:
+            records.append(["SET", key, value])
+
+        self.storage.append_batch(records)
+
+        for key, value in pairs:
+            self.index.set(key, value)
+
+    def mget(self, keys):
+        """Retrieve multiple values in the requested order."""
+
+        results = []
+
+        for key in keys:
+            results.append(self.index.get(key))
+
+        return results
 
     def close(self):
         """Close the database and its persistent storage."""
