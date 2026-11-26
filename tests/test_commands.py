@@ -105,3 +105,65 @@ def test_exit_command(handler):
 
 def test_invalid_exit(handler):
     assert handler.execute("EXIT something") == "ERROR: EXIT takes no arguments."
+
+
+
+def test_mset_command(handler):
+    result = handler.execute(
+        "MSET name Agraj city Denton age 22"
+    )
+
+    assert result == "OK"
+    assert handler.execute("GET name") == "Agraj"
+    assert handler.execute("GET city") == "Denton"
+    assert handler.execute("GET age") == "22"
+
+
+def test_mset_updates_existing_key(handler):
+    handler.execute("SET name Old")
+    handler.execute("MSET name Agraj city Denton")
+
+    assert handler.execute("GET name") == "Agraj"
+
+
+def test_mset_invalid_arguments(handler):
+    result = handler.execute("MSET name Agraj city")
+
+    assert result.startswith("ERROR:")
+
+
+def test_mset_no_arguments(handler):
+    result = handler.execute("MSET")
+
+    assert result.startswith("ERROR:")
+
+
+def test_mget_command(handler):
+    handler.execute("MSET name Agraj city Denton")
+
+    result = handler.execute("MGET name city")
+
+    assert result == "Agraj\nDenton"
+
+
+def test_mget_missing_key(handler):
+    handler.execute("SET name Agraj")
+
+    result = handler.execute("MGET name unknown")
+
+    assert result == "Agraj\n(nil)"
+
+
+def test_mget_preserves_order(handler):
+    handler.execute("MSET first A second B third C")
+
+    result = handler.execute("MGET third first second")
+
+    assert result == "C\nA\nB"
+
+
+def test_mget_no_arguments(handler):
+    result = handler.execute("MGET")
+
+    assert result.startswith("ERROR:")
+
