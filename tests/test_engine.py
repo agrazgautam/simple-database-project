@@ -175,3 +175,89 @@ def test_unicode_persistence(tmp_path):
 
     db.close()
     
+
+
+
+def test_mset_multiple_pairs(database):
+    database.mset([
+        ("name", "Agraj"),
+        ("city", "Denton"),
+        ("age", "22")
+    ])
+
+    assert database.get("name") == "Agraj"
+    assert database.get("city") == "Denton"
+    assert database.get("age") == "22"
+
+
+def test_mset_updates_existing_keys(database):
+    database.set("name", "Old")
+    database.mset([
+        ("name", "Agraj"),
+        ("city", "Denton")
+    ])
+
+    assert database.get("name") == "Agraj"
+    assert database.get("city") == "Denton"
+    assert len(database.index.entries) == 2
+
+
+def test_mget_multiple_keys(database):
+    database.set("name", "Agraj")
+    database.set("city", "Denton")
+
+    assert database.mget(["name", "city"]) == [
+        "Agraj",
+        "Denton"
+    ]
+
+
+def test_mget_missing_keys(database):
+    database.set("name", "Agraj")
+
+    assert database.mget(["name", "unknown"]) == [
+        "Agraj",
+        None
+    ]
+
+
+def test_mget_preserves_requested_order(database):
+    database.set("first", "A")
+    database.set("second", "B")
+    database.set("third", "C")
+
+    assert database.mget(["third", "first", "second"]) == [
+        "C",
+        "A",
+        "B"
+    ]
+
+
+def test_mset_recovery_after_restart(tmp_path):
+    filename = tmp_path / "data.db"
+
+    db = DatabaseEngine(filename)
+
+    db.mset([
+        ("name", "Agraj"),
+        ("city", "Denton"),
+        ("age", "22")
+    ])
+
+    db.close()
+
+    db = DatabaseEngine(filename)
+
+    assert db.mget(["name", "city", "age"]) == [
+        "Agraj",
+        "Denton",
+        "22"
+    ]
+
+    db.close()
+
+
+def test_mset_empty_pairs(database):
+    with pytest.raises(ValueError):
+        database.mset([])
+
