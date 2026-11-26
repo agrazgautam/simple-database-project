@@ -106,3 +106,67 @@ def test_delete_does_not_affect_other_entries(index):
     assert index.get("name") == "Agraj"
     assert index.get("city") is None
     assert index.get("age") == "22"
+
+
+def test_range_keys_inclusive():
+    index = DatabaseIndex()
+
+    index.set("grape", "purple")
+    index.set("apple", "red")
+    index.set("cherry", "red")
+    index.set("banana", "yellow")
+
+    assert index.range_keys("banana", "grape") == [
+        "banana",
+        "cherry",
+        "grape",
+    ]
+
+
+def test_range_keys_open_start():
+    index = DatabaseIndex()
+
+    index.set("apple", "red")
+    index.set("banana", "yellow")
+    index.set("cherry", "red")
+
+    assert index.range_keys("", "banana") == [
+        "apple",
+        "banana",
+    ]
+
+
+def test_range_keys_open_end():
+    index = DatabaseIndex()
+
+    index.set("apple", "red")
+    index.set("banana", "yellow")
+    index.set("cherry", "red")
+
+    assert index.range_keys("banana", "") == [
+        "banana",
+        "cherry",
+    ]
+
+
+def test_range_keys_no_matches():
+    index = DatabaseIndex()
+
+    index.set("apple", "red")
+    index.set("banana", "yellow")
+
+    assert index.range_keys("cat", "dog") == []
+
+
+def test_range_keys_sorted_independently_of_insertion_order():
+    index = DatabaseIndex()
+
+    index.set("zebra", "1")
+    index.set("apple", "2")
+    index.set("mango", "3")
+
+    assert index.range_keys("", "") == [
+        "apple",
+        "mango",
+        "zebra",
+    ]
