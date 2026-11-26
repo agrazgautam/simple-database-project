@@ -34,8 +34,20 @@ class CommandHandler:
 
         arguments = command.split()[1:]
 
+        # MSET
+        if operation == "MSET":
+            return self._parse_mset(arguments)
+
+        # MGET
+        elif operation == "MGET":
+            if len(arguments) < 1:
+                return "ERROR: Usage: MGET <key1> [key2 ...]"
+
+            return self._mget(arguments)
+        
+
         # GET command
-        if operation == "GET":
+        elif operation == "GET":
             return self._get(arguments)
         
 
@@ -104,5 +116,43 @@ class CommandHandler:
         exists = self.engine.exists(arguments[0])
 
         return "1" if exists else "0"
+
+
+
+    def _parse_mset(self, arguments):
+        """Validate and parse MSET arguments."""
+
+        if len(arguments) < 2 or len(arguments) % 2 != 0:
+            return (
+                "ERROR: Usage: "
+                "MSET <key1> <value1> [key2 value2 ...]"
+            )
+
+        pairs = []
+
+        for i in range(0, len(arguments), 2):
+            pairs.append((arguments[i], arguments[i + 1]))
+
+        return self._mset(pairs)
+
+    def _mset(self, pairs):
+        """Execute MSET."""
+
+        self.engine.mset(pairs)
+
+        return "OK"
+
+    def _mget(self, keys):
+        """Execute MGET."""
+
+        values = self.engine.mget(keys)
+
+        results = []
+
+        for value in values:
+            results.append("(nil)" if value is None else value)
+
+        return "\n".join(results)
+
 
 
