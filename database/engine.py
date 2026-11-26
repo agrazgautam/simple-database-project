@@ -126,6 +126,12 @@ class DatabaseEngine:
 
         return results
 
+
+    def range_keys(self, start, end):
+        """Return keys within an inclusive lexicographical range."""
+        return self.index.range_keys(start, end)
+
+    
     def close(self):
         """Close the database and its persistent storage."""
 
