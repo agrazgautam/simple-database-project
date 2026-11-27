@@ -15,8 +15,12 @@ class DatabaseIndex:
         '''Initialize'''
         # add entries
         self.entries = []
+
         # add expirations
         self.expirations = []
+
+        # add methods for hashes
+        self.hashes = []
 
 
     def _clear_expiration(self, key):
@@ -25,6 +29,15 @@ class DatabaseIndex:
         for expiration in self.expirations:
             if expiration[0] == key:
                 self.expirations.remove(expiration)
+                return
+
+
+    def _clear_hash(self, key):
+        """Remove hash data associated with a key."""
+
+        for hash_entry in self.hashes:
+            if hash_entry[0] == key:
+                self.hashes.remove(hash_entry)
                 return
 
 
@@ -47,7 +60,9 @@ class DatabaseIndex:
         for entry in self.entries:
             if entry[0] == key:
                 self.entries.remove(entry)
-                return
+                break
+
+        self._clear_hash(key)
 
   
 
@@ -67,6 +82,9 @@ class DatabaseIndex:
 
         # overwrite exxpiration
         self._clear_expiration(key)
+
+        # overwrite a hash key
+        self._clear_hash(key)
 
         for entry in self.entries:
             if entry[0] == key:
@@ -97,11 +115,13 @@ class DatabaseIndex:
             if entry[0] == key:
                 self.entries.remove(entry)
                 self._clear_expiration(key)
+                self._clear_hash(key)
                 return True
 
 
 
         self._clear_expiration(key)
+        self._clear_hash(key)
 
         return False
 
@@ -219,3 +239,72 @@ class DatabaseIndex:
                 return int(remaining)
 
         return -1
+
+
+    def hset(self, key, field, value):
+        """
+        Set a field in a hash.
+
+        Returns 1 if the field is new, or 0 if it is updated.
+        """
+
+        self._purge_expired()
+
+        hash_entry = None
+
+        for entry in self.hashes:
+            if entry[0] == key:
+                hash_entry = entry
+                break
+
+
+        # Create a new hash if the key does not exist.
+        if hash_entry is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a hash.")
+
+            self.entries.append([key, None])
+            hash_entry = [key, []]
+            self.hashes.append(hash_entry)
+
+
+        # Update an existing field.
+        for field_entry in hash_entry[1]:
+            if field_entry[0] == field:
+                field_entry[1] = value
+                return 0
+
+
+        # Insert a new field.
+        hash_entry[1].append([field, value])
+        return 1
+    
+
+    def hget(self, key, field):
+        """Retrieve one field from a hash."""
+
+        self._remove_if_expired(key)
+
+        for hash_entry in self.hashes:
+            if hash_entry[0] == key:
+                for field_entry in hash_entry[1]:
+                    if field_entry[0] == field:
+                        return field_entry[1]
+
+        return None
+    
+
+    def hgetall(self, key):
+        """Return all field-value pairs in a hash."""
+
+        self._remove_if_expired(key)
+
+        for hash_entry in self.hashes:
+            if hash_entry[0] == key:
+                return [
+                    [field_entry[0], field_entry[1]]
+                    for field_entry in hash_entry[1]
+                ]
+
+        return []
+    
