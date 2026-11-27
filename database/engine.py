@@ -6,6 +6,8 @@ engine.py
 from database.index import DatabaseIndex
 from database.storage import Storage
 
+import time
+
 
 # database Engine class
 class DatabaseEngine:
@@ -53,10 +55,28 @@ class DatabaseEngine:
 
             self.index.delete(record[1])
 
+
+        elif operation == "EXPIRE":
+            if len(record) != 3:
+                raise ValueError("Invalid EXPIRE record.")
+
+            key = record[1]
+            expiration_timestamp = record[2]
+
+            if (
+                isinstance(expiration_timestamp, bool)
+                or not isinstance(expiration_timestamp, (int, float))
+            ):
+                raise ValueError("Invalid expiration timestamp.")
+
+            self.index.restore_expiration(key, expiration_timestamp)
+
+
         else:
             raise ValueError(
                 f"Unknown database operation: {operation}"
             )
+
         
 
     def set(self, key, value):
@@ -131,10 +151,37 @@ class DatabaseEngine:
         """Return keys within an inclusive lexicographical range."""
         return self.index.range_keys(start, end)
 
+
+    def expire(self, key, seconds):
+        """Set the expiration time for an existing key."""
+
+        if not self.index.exists(key):
+            return False
+
+        expiration_timestamp = time.time() + seconds
+
+        record = ["EXPIRE", key, expiration_timestamp]
+
+        # Persist expiration first.
+        self.storage.append(record)
+
+        # Update the in-memory index.
+        return self.index.set_expiration(
+            key,
+            expiration_timestamp
+        )
+
+
+    def ttl(self, key):
+        """Return the remaining lifetime of a key."""
+
+        return self.index.ttl(key)
+
     
     def close(self):
         """Close the database and its persistent storage."""
 
         self.storage.close()
+
 
 

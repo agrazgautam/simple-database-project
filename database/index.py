@@ -169,6 +169,30 @@ class DatabaseIndex:
         return True
 
 
+    def restore_expiration(self, key, expiration_timestamp):
+        """Restore expiration metadata during database recovery."""
+
+        if not self.exists_without_expiration_check(key):
+            return False
+
+        for expiration in self.expirations:
+            if expiration[0] == key:
+                expiration[1] = expiration_timestamp
+                return True
+
+        self.expirations.append([key, expiration_timestamp])
+        return True
+
+
+    def exists_without_expiration_check(self, key):
+        """Check whether a key exists without triggering expiration."""
+
+        for entry in self.entries:
+            if entry[0] == key:
+                return True
+
+        return False
+    
 
     def ttl(self, key):
         """
