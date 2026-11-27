@@ -7,6 +7,7 @@ import pytest
 
 from database.index import DatabaseIndex
 
+import time
 
 @pytest.fixture
 def index():
@@ -170,3 +171,65 @@ def test_range_keys_sorted_independently_of_insertion_order():
         "mango",
         "zebra",
     ]
+
+
+
+def test_set_expiration(index):
+    index.set("name", "Agraj")
+
+    expiration = time.time() + 60
+
+    assert index.set_expiration("name", expiration) is True
+
+
+
+def test_set_expiration_missing_key(index):
+    assert index.set_expiration("missing", time.time() + 60) is False
+
+
+def test_ttl_without_expiration(index):
+    index.set("name", "Agraj")
+
+    assert index.ttl("name") == -1
+
+
+def test_ttl_missing_key(index):
+    assert index.ttl("missing") == -2
+
+
+def test_ttl_with_expiration(index):
+    index.set("name", "Agraj")
+    index.set_expiration("name", time.time() + 60)
+
+    ttl = index.ttl("name")
+
+    assert 0 <= ttl <= 60
+
+
+def test_expired_key_is_removed(index):
+    index.set("name", "Agraj")
+    index.set_expiration("name", time.time() - 1)
+
+    assert index.get("name") is None
+    assert index.exists("name") is False
+    assert index.ttl("name") == -2
+
+
+
+def test_overwriting_key_clears_expiration(index):
+    index.set("name", "Agraj")
+    index.set_expiration("name", time.time() + 60)
+
+    index.set("name", "Gautam")
+
+    assert index.get("name") == "Gautam"
+    assert index.ttl("name") == -1
+
+
+def test_delete_clears_expiration(index):
+    index.set("name", "Agraj")
+    index.set_expiration("name", time.time() + 60)
+
+    assert index.delete("name") is True
+    assert index.ttl("name") == -2
+    assert index.expirations == []
