@@ -1,6 +1,6 @@
 """test_engine.py"""
 import pytest
-
+import time
 from database.engine import DatabaseEngine
 
 
@@ -301,3 +301,114 @@ def test_range_keys_open_end(database):
 def test_range_keys_empty_database(database):
     assert database.range_keys("", "") == []
 
+
+
+def test_expire_existing_key(tmp_path):
+    database = DatabaseEngine(str(tmp_path / "expire.db"))
+
+    try:
+        database.set("name", "Agraj")
+
+        assert database.expire("name", 60) is True
+        assert database.ttl("name") >= 0
+    finally:
+        database.close()
+
+
+def test_expire_missing_key(tmp_path):
+    database = DatabaseEngine(str(tmp_path / "expire.db"))
+
+    try:
+        assert database.expire("missing", 60) is False
+    finally:
+        database.close()
+
+
+def test_expiration_persists_after_restart(tmp_path):
+    filename = str(tmp_path / "expire.db")
+
+    database = DatabaseEngine(filename)
+    database.set("name", "Agraj")
+    database.expire("name", 3600)
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.get("name") == "Agraj"
+        assert database.ttl("name") > 0
+    finally:
+        database.close()
+
+
+def test_expired_key_stays_expired_after_restart(tmp_path):
+    filename = str(tmp_path / "expire.db")
+
+    database = DatabaseEngine(filename)
+    database.set("name", "Agraj")
+
+    # Set an expiration timestamp that is already in the past.
+    database.storage.append([
+        "EXPIRE",
+        "name",
+        time.time() - 1
+    ])
+
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.get("name") is None
+        assert database.ttl("name") == -2
+    finally:
+        database.close()
+
+
+def test_multiple_expirations_recover_correctly(tmp_path):
+    filename = str(tmp_path / "expire.db")
+
+    database = DatabaseEngine(filename)
+    database.set("session", "abc123")
+
+    # Simulate an earlier expiration that has passed.
+    database.storage.append([
+        "EXPIRE",
+        "session",
+        time.time() - 100
+    ])
+
+    # A later expiration update extends the lifetime.
+    database.storage.append([
+        "EXPIRE",
+        "session",
+        time.time() + 3600
+    ])
+
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.get("session") == "abc123"
+        assert database.ttl("session") > 0
+    finally:
+        database.close()
+
+
+def test_set_overwrites_expiration_after_restart(tmp_path):
+    filename = str(tmp_path / "expire.db")
+
+    database = DatabaseEngine(filename)
+    database.set("name", "Agraj")
+    database.expire("name", 3600)
+    database.set("name", "Gautam")
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.get("name") == "Gautam"
+        assert database.ttl("name") == -1
+    finally:
+        database.close()
