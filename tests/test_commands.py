@@ -167,3 +167,45 @@ def test_mget_no_arguments(handler):
 
     assert result.startswith("ERROR:")
 
+
+
+def test_range_command(handler):
+    handler.execute("SET apple red")
+    handler.execute("SET banana yellow")
+    handler.execute("SET cherry red")
+
+    assert handler.execute("RANGE apple cherry") == (
+        "apple\nbanana\ncherry"
+    )
+
+
+
+def test_range_open_start(handler):
+    handler.execute("SET apple red")
+    handler.execute("SET banana yellow")
+    handler.execute("SET cherry red")
+
+    assert handler.execute('RANGE "" banana') == "apple\nbanana"
+
+
+
+def test_range_open_end(handler):
+    handler.execute("SET apple red")
+    handler.execute("SET banana yellow")
+    handler.execute("SET cherry red")
+
+    assert handler.execute('RANGE banana ""') == "banana\ncherry"
+
+
+def test_range_no_matches(handler):
+    handler.execute("SET apple red")
+    handler.execute("SET banana yellow")
+
+    assert handler.execute("RANGE cat dog") == "(nil)"
+
+
+
+def test_range_invalid_arguments(handler):
+    assert handler.execute("RANGE apple") == (
+        'ERROR: Usage: RANGE "<start>" "<end>"'
+    )
