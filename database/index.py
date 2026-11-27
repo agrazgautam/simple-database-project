@@ -1,7 +1,7 @@
 '''
 index.py
 '''
-
+import time
 
 # DatabaseIndex class
 class DatabaseIndex:
@@ -13,11 +13,60 @@ class DatabaseIndex:
 
     def __init__(self):
         '''Initialize'''
+        # add entries
         self.entries = []
+        # add expirations
+        self.expirations = []
+
+
+    def _clear_expiration(self, key):
+        """Remove expiration metadata for a key."""
+
+        for expiration in self.expirations:
+            if expiration[0] == key:
+                self.expirations.remove(expiration)
+                return
+
+
+    def _remove_if_expired(self, key):
+        """Remove a key if its expiration timestamp has passed."""
+        for expiration in self.expirations:
+            if expiration[0] == key:
+                if expiration[1] <= time.time():
+                    # Remove both expiration and entry
+                    self.expirations.remove(expiration)
+                    self._delete_expired(key)
+                    return True
+
+        return False
+
+
+    def _delete_expired(self, key):
+        """Delete method for removing expired keys"""
+
+        for entry in self.entries:
+            if entry[0] == key:
+                self.entries.remove(entry)
+                return
+
+  
+
+
+    def _purge_expired(self):
+        """Remove all expired keys."""
+        for expiration in self.expirations[:]:
+            if expiration[1] <= time.time():
+                self.delete(expiration[0])
 
 
     def set(self, key, value):
         """Insert a new key or update an existing key."""
+
+        # Remove all expired keys
+        self._purge_expired()
+
+        # overwrite exxpiration
+        self._clear_expiration(key)
 
         for entry in self.entries:
             if entry[0] == key:
@@ -30,6 +79,9 @@ class DatabaseIndex:
     def get(self, key):
         """Retrieve a value by key. Return None if missing."""
 
+        # remove the key if it is expired
+        self._remove_if_expired(key)
+
         for entry in self.entries:
             if entry[0] == key:
                 return entry[1]
@@ -39,15 +91,24 @@ class DatabaseIndex:
     def delete(self, key):
         """Delete a key. Return True if deleted, otherwise False."""
 
+        self._remove_if_expired(key)
+
         for entry in self.entries:
             if entry[0] == key:
                 self.entries.remove(entry)
+                self._clear_expiration(key)
                 return True
+
+
+
+        self._clear_expiration(key)
 
         return False
 
     def exists(self, key):
         """Check whether a key exists."""
+
+        self._remove_if_expired(key)
 
         for entry in self.entries:
             if entry[0] == key:
@@ -59,6 +120,8 @@ class DatabaseIndex:
     def items(self):
         """Return a copy of all key-value entries."""
 
+        self._purge_expired()
+
         return [(entry[0], entry[1]) for entry in self.entries]
 
     
@@ -69,6 +132,8 @@ class DatabaseIndex:
 
         An empty start or end represents an unbounded boundary.
         """
+
+        self._purge_expired()
 
         matching_keys = []
 
@@ -86,3 +151,47 @@ class DatabaseIndex:
         matching_keys.sort()
 
         return matching_keys
+
+
+    def set_expiration(self, key, expiration_timestamp):
+        """Set an absolute expiration timestamp for an existing key."""
+        self._remove_if_expired(key)
+
+        if not self.exists(key):
+            return False
+
+        for expiration in self.expirations:
+            if expiration[0] == key:
+                expiration[1] = expiration_timestamp
+                return True
+
+        self.expirations.append([key, expiration_timestamp])
+        return True
+
+
+
+    def ttl(self, key):
+        """
+        Return remaining lifetime in seconds.
+
+        -2: Key does not exist or has expired.
+        -1: Key exists without an expiration.
+        >= 0: Remaining lifetime in seconds.
+        """
+        self._remove_if_expired(key)
+
+        if not self.exists(key):
+            return -2
+
+        for expiration in self.expirations:
+
+            if expiration[0] == key:
+                remaining = expiration[1] - time.time()
+
+                if remaining <= 0:
+                    self.delete(key)
+                    return -2
+
+                return int(remaining)
+
+        return -1
