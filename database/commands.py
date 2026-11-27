@@ -1,6 +1,7 @@
 """
 commands.py
 """
+import shlex
 
 
 # command handler to parse commads
@@ -59,6 +60,15 @@ class CommandHandler:
             return self._exists(arguments)
         
 
+        elif operation == "RANGE":
+                    range_arguments = shlex.split(command)[1:]
+        
+                    if len(range_arguments) != 2:
+                        return 'ERROR: Usage: RANGE "<start>" "<end>"'
+        
+                    return self._range(range_arguments)
+        
+        
         elif operation == "EXIT":
             if arguments:
                 return "ERROR: EXIT takes no arguments."
@@ -153,6 +163,19 @@ class CommandHandler:
             results.append("(nil)" if value is None else value)
 
         return "\n".join(results)
+    
+
+    def _range(self, arguments):
+        """Return keys within the specified range."""
+
+        start, end = arguments
+
+        keys = self.engine.range_keys(start, end)
+
+        if not keys:
+            return "(nil)"
+
+        return "\n".join(keys)
 
 
 
