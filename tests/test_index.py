@@ -233,3 +233,73 @@ def test_delete_clears_expiration(index):
     assert index.delete("name") is True
     assert index.ttl("name") == -2
     assert index.expirations == []
+
+
+
+def test_hset_new_hash(index):
+    assert index.hset("user:1", "name", "Agraj") == 1
+    assert index.exists("user:1") is True
+
+
+
+def test_hset_new_field(index):
+    index.hset("user:1", "name", "Agraj")
+
+    assert index.hset("user:1", "city", "Denton") == 1
+
+
+def test_hset_updates_existing_field(index):
+    index.hset("user:1", "name", "Agraj")
+
+    assert index.hset("user:1", "name", "Gautam") == 0
+    assert index.hget("user:1", "name") == "Gautam"
+
+
+def test_hget_existing_field(index):
+    index.hset("user:1", "name", "Agraj")
+
+    assert index.hget("user:1", "name") == "Agraj"
+
+
+def test_hget_missing_field(index):
+    index.hset("user:1", "name", "Agraj")
+
+    assert index.hget("user:1", "city") is None
+
+
+def test_hget_missing_hash(index):
+    assert index.hget("missing", "name") is None
+
+
+def test_hgetall(index):
+    index.hset("user:1", "name", "Agraj")
+    index.hset("user:1", "city", "Denton")
+
+    assert index.hgetall("user:1") == [
+        ["name", "Agraj"],
+        ["city", "Denton"],
+    ]
+
+
+
+def test_hgetall_missing_hash(index):
+    assert index.hgetall("missing") == []
+
+
+def test_set_clears_existing_hash(index):
+    index.hset("user:1", "name", "Agraj")
+
+    index.set("user:1", "regular value")
+
+    assert index.hgetall("user:1") == []
+    assert index.get("user:1") == "regular value"
+
+
+
+def test_delete_clears_hash(index):
+    index.hset("user:1", "name", "Agraj")
+
+    assert index.delete("user:1") is True
+    assert index.hgetall("user:1") == []
+    assert index.exists("user:1") is False
+
