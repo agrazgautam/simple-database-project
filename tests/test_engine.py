@@ -261,3 +261,43 @@ def test_mset_empty_pairs(database):
     with pytest.raises(ValueError):
         database.mset([])
 
+
+
+def test_range_keys(database):
+    database.set("grape", "purple")
+    database.set("apple", "red")
+    database.set("cherry", "red")
+    database.set("banana", "yellow")
+
+    assert database.range_keys("banana", "grape") == [
+        "banana",
+        "cherry",
+        "grape",
+    ]
+
+
+def test_range_keys_open_start(database):
+    database.set("apple", "red")
+    database.set("banana", "yellow")
+    database.set("cherry", "red")
+
+    assert database.range_keys("", "banana") == [
+        "apple",
+        "banana",
+    ]
+
+
+def test_range_keys_open_end(database):
+    database.set("apple", "red")
+    database.set("banana", "yellow")
+    database.set("cherry", "red")
+
+    assert database.range_keys("banana", "") == [
+        "banana",
+        "cherry",
+    ]
+
+
+def test_range_keys_empty_database(database):
+    assert database.range_keys("", "") == []
+
