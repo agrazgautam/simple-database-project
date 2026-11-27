@@ -75,6 +75,13 @@ class CommandHandler:
 
             return "EXIT"
 
+        elif operation == "EXPIRE":
+            return self._expire(arguments)
+        
+
+        elif operation == "TTL":
+            return self._ttl(arguments)
+
         else:
             return f"ERROR: Unknown command '{operation}'."
         
@@ -176,6 +183,38 @@ class CommandHandler:
             return "(nil)"
 
         return "\n".join(keys)
+
+
+    def _expire(self, arguments):
+        """Set expiration time for an existing key."""
+
+        if len(arguments) != 2:
+            return "ERROR: Usage: EXPIRE <key> <seconds>"
+
+        key = arguments[0]
+
+        try:
+            seconds = int(arguments[1])
+        except ValueError:
+            return "ERROR: Expiration time must be a positive integer."
+        
+
+        if seconds <= 0:
+            return "ERROR: Expiration time must be a positive integer."
+
+        expired = self.engine.expire(key, seconds)
+
+        return "1" if expired else "0"
+
+    
+
+    def _ttl(self, arguments):
+        """Return the remaining lifetime of a key."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: TTL <key>"
+
+        return str(self.engine.ttl(arguments[0]))
 
 
 
