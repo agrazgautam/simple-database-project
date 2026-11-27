@@ -209,3 +209,74 @@ def test_range_invalid_arguments(handler):
     assert handler.execute("RANGE apple") == (
         'ERROR: Usage: RANGE "<start>" "<end>"'
     )
+
+
+def test_expire_existing_key(handler):
+    handler.execute("SET name Agraj")
+
+    assert handler.execute("EXPIRE name 60") == "1"
+
+
+
+def test_expire_missing_key(handler):
+    assert handler.execute("EXPIRE missing 60") == "0"
+
+
+
+def test_expire_invalid_duration(handler):
+    handler.execute("SET name Agraj")
+
+    assert handler.execute("EXPIRE name abc") == (
+        "ERROR: Expiration time must be a positive integer."
+    )
+
+
+
+def test_expire_zero_duration(handler):
+    handler.execute("SET name Agraj")
+
+    assert handler.execute("EXPIRE name 0") == (
+        "ERROR: Expiration time must be a positive integer."
+    )
+
+
+def test_expire_negative_duration(handler):
+    handler.execute("SET name Agraj")
+
+    assert handler.execute("EXPIRE name -10") == (
+        "ERROR: Expiration time must be a positive integer."
+    )
+
+
+
+def test_expire_invalid_arguments(handler):
+    assert handler.execute("EXPIRE name") == (
+        "ERROR: Usage: EXPIRE <key> <seconds>"
+    )
+
+
+
+def test_ttl_without_expiration(handler):
+    handler.execute("SET name Agraj")
+
+    assert handler.execute("TTL name") == "-1"
+
+
+def test_ttl_missing_key(handler):
+    assert handler.execute("TTL missing") == "-2"
+
+
+def test_ttl_with_expiration(handler):
+    handler.execute("SET name Agraj")
+    handler.execute("EXPIRE name 60")
+
+    ttl = int(handler.execute("TTL name"))
+
+    assert 0 <= ttl <= 60
+
+
+
+def test_ttl_invalid_arguments(handler):
+    assert handler.execute("TTL") == (
+        "ERROR: Usage: TTL <key>"
+    )
