@@ -72,6 +72,17 @@ class DatabaseEngine:
             self.index.restore_expiration(key, expiration_timestamp)
 
 
+        elif operation == "HSET":
+            if len(record) != 4:
+                raise ValueError("Invalid HSET record.")
+
+            key = record[1]
+            field = record[2]
+            value = record[3]
+
+            self.index.hset(key, field, value)
+
+
         else:
             raise ValueError(
                 f"Unknown database operation: {operation}"
@@ -176,6 +187,45 @@ class DatabaseEngine:
         """Return the remaining lifetime of a key."""
 
         return self.index.ttl(key)
+
+
+
+    def hset(self, key, field, value):
+        """Create or update a hash field."""
+
+        if self.index.exists(key):
+            is_hash = False
+
+            for hash_entry in self.index.hashes:
+                if hash_entry[0] == key:
+                    is_hash = True
+                    break
+
+            if not is_hash:
+                raise ValueError("WRONGTYPE: Key is not a hash.")
+
+        record = ["HSET", key, field, value]
+
+        # Persist the operation first.
+        self.storage.append(record)
+
+        # Update the in-memory index.
+        return self.index.hset(key, field, value)
+
+
+
+    def hget(self, key, field):
+        """Retrieve a field from a hash."""
+
+        return self.index.hget(key, field)
+
+
+    def hgetall(self, key):
+        """Retrieve all fields and values from a hash."""
+
+        return self.index.hgetall(key)
+
+    
 
     
     def close(self):
