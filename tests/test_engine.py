@@ -412,3 +412,100 @@ def test_set_overwrites_expiration_after_restart(tmp_path):
         assert database.ttl("name") == -1
     finally:
         database.close()
+
+
+
+def test_hset_new_hash(database):
+    assert database.hset("user:1", "name", "Agraj") == 1
+    assert database.hget("user:1", "name") == "Agraj"
+
+
+def test_hset_new_field(database):
+    database.hset("user:1", "name", "Agraj")
+
+    assert database.hset("user:1", "city", "Denton") == 1
+
+
+def test_hset_updates_existing_field(database):
+    database.hset("user:1", "name", "Agraj")
+
+    assert database.hset("user:1", "name", "Gautam") == 0
+    assert database.hget("user:1", "name") == "Gautam"
+
+
+def test_hget_missing_field(database):
+    database.hset("user:1", "name", "Agraj")
+
+    assert database.hget("user:1", "city") is None
+
+
+def test_hget_missing_hash(database):
+    assert database.hget("missing", "name") is None
+
+
+def test_hgetall(database):
+    database.hset("user:1", "name", "Agraj")
+    database.hset("user:1", "city", "Denton")
+
+    assert database.hgetall("user:1") == [
+        ["name", "Agraj"],
+        ["city", "Denton"],
+    ]
+
+
+def test_hgetall_missing_hash(database):
+    assert database.hgetall("missing") == []
+
+
+def test_hash_persistence_after_restart(tmp_path):
+    filename = str(tmp_path / "hash.db")
+
+    database = DatabaseEngine(filename)
+
+    database.hset("user:1", "name", "Agraj")
+    database.hset("user:1", "city", "Denton")
+    database.hset("user:1", "age", "22")
+
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.hget("user:1", "name") == "Agraj"
+
+        assert database.hgetall("user:1") == [
+            ["name", "Agraj"],
+            ["city", "Denton"],
+            ["age", "22"],
+        ]
+    finally:
+        database.close()
+
+
+def test_hash_update_persists_after_restart(tmp_path):
+    filename = str(tmp_path / "hash.db")
+
+    database = DatabaseEngine(filename)
+
+    database.hset("user:1", "name", "Agraj")
+    database.hset("user:1", "name", "Gautam")
+
+    database.close()
+
+    database = DatabaseEngine(filename)
+
+    try:
+        assert database.hget("user:1", "name") == "Gautam"
+    finally:
+        database.close()
+
+
+def test_hset_rejects_normal_key(database):
+    database.set("name", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.hset("name", "first", "Agraj")
+
+    assert database.get("name") == "Agraj"
+
+
