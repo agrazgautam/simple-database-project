@@ -61,12 +61,12 @@ class CommandHandler:
         
 
         elif operation == "RANGE":
-                    range_arguments = shlex.split(command)[1:]
-        
-                    if len(range_arguments) != 2:
-                        return 'ERROR: Usage: RANGE "<start>" "<end>"'
-        
-                    return self._range(range_arguments)
+            range_arguments = shlex.split(command)[1:]
+
+            if len(range_arguments) != 2:
+                return 'ERROR: Usage: RANGE "<start>" "<end>"'
+
+            return self._range(range_arguments)
         
         
         elif operation == "EXIT":
@@ -81,6 +81,20 @@ class CommandHandler:
 
         elif operation == "TTL":
             return self._ttl(arguments)
+
+
+        elif operation == "HSET":
+            return self._hset(arguments)
+        
+
+        elif operation == "HGET":
+            return self._hget(arguments)
+        
+
+        elif operation == "HGETALL":
+            return self._hgetall(arguments)
+
+
 
         else:
             return f"ERROR: Unknown command '{operation}'."
@@ -215,6 +229,62 @@ class CommandHandler:
             return "ERROR: Usage: TTL <key>"
 
         return str(self.engine.ttl(arguments[0]))
+
+
+
+    def _hset(self, arguments):
+        """Create or update a hash field."""
+
+        if len(arguments) != 3:
+            raise ValueError("Usage: HSET key field value")
+
+        key = arguments[0]
+        field = arguments[1]
+        value = arguments[2]
+
+        result = self.engine.hset(key, field, value)
+
+        return str(result)
+
+
+
+    def _hget(self, arguments):
+        """Retrieve a value from a hash field."""
+
+        if len(arguments) != 2:
+            raise ValueError("Usage: HGET key field")
+
+        key = arguments[0]
+        field = arguments[1]
+
+        result = self.engine.hget(key, field)
+
+        if result is None:
+            return "(nil)"
+
+        return str(result)
+
+
+
+    def _hgetall(self, arguments):
+        """Retrieve all fields and values from a hash."""
+
+        if len(arguments) != 1:
+            raise ValueError("Usage: HGETALL key")
+
+        key = arguments[0]
+        results = self.engine.hgetall(key)
+
+        if not results:
+            return "(nil)"
+
+        output = []
+
+        for field, value in results:
+            output.append(str(field))
+            output.append(str(value))
+
+        return "\n".join(output)
 
 
 
