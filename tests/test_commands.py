@@ -280,3 +280,60 @@ def test_ttl_invalid_arguments(handler):
     assert handler.execute("TTL") == (
         "ERROR: Usage: TTL <key>"
     )
+
+
+def test_hset_command(handler):
+    assert handler.execute("HSET user:1 name Agraj") == "1"
+    assert handler.execute("HSET user:1 city Denton") == "1"
+
+
+def test_hset_update_command(handler):
+    handler.execute("HSET user:1 name Agraj")
+
+    assert handler.execute("HSET user:1 name Gautam") == "0"
+
+
+def test_hget_command(handler):
+    handler.execute("HSET user:1 name Agraj")
+
+    assert handler.execute("HGET user:1 name") == "Agraj"
+
+
+def test_hget_missing_field(handler):
+    handler.execute("HSET user:1 name Agraj")
+
+    assert handler.execute("HGET user:1 age") == "(nil)"
+
+
+def test_hget_missing_hash(handler):
+    assert handler.execute("HGET unknown name") == "(nil)"
+
+
+def test_hgetall_command(handler):
+    handler.execute("HSET user:1 name Agraj")
+    handler.execute("HSET user:1 city Denton")
+
+    result = handler.execute("HGETALL user:1")
+
+    assert result == "name\nAgraj\ncity\nDenton"
+
+
+def test_hgetall_missing_hash(handler):
+    assert handler.execute("HGETALL unknown") == "(nil)"
+
+
+def test_hset_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("HSET user:1 name")
+
+
+def test_hget_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("HGET user:1")
+
+
+def test_hgetall_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("HGETALL")
+
+
