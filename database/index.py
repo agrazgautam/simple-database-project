@@ -22,6 +22,9 @@ class DatabaseIndex:
         # add methods for hashes
         self.hashes = []
 
+        # add list storage
+        self.lists = []
+
 
     def _clear_expiration(self, key):
         """Remove expiration metadata for a key."""
@@ -38,6 +41,15 @@ class DatabaseIndex:
         for hash_entry in self.hashes:
             if hash_entry[0] == key:
                 self.hashes.remove(hash_entry)
+                return
+
+
+    def _clear_list(self, key):
+        """Remove list data associated with a key."""
+
+        for entry in self.lists:
+            if entry[0] == key:
+                self.lists.remove(entry)
                 return
 
 
@@ -63,6 +75,7 @@ class DatabaseIndex:
                 break
 
         self._clear_hash(key)
+        self._clear_list(key)
 
   
 
@@ -85,6 +98,9 @@ class DatabaseIndex:
 
         # overwrite a hash key
         self._clear_hash(key)
+
+        # overwrite a list key
+        self._clear_list(key)
 
         for entry in self.entries:
             if entry[0] == key:
@@ -116,12 +132,14 @@ class DatabaseIndex:
                 self.entries.remove(entry)
                 self._clear_expiration(key)
                 self._clear_hash(key)
+                self._clear_list(key)
                 return True
 
 
 
         self._clear_expiration(key)
         self._clear_hash(key)
+        self._clear_list(key)
 
         return False
 
@@ -307,4 +325,100 @@ class DatabaseIndex:
                 ]
 
         return []
-    
+
+
+
+    def lpush(self, key, values):
+        """Insert one or more values at the beginning of a list."""
+
+        self._purge_expired()
+
+        list_entry = None
+
+        for entry in self.lists:
+            if entry[0] == key:
+                list_entry = entry
+                break
+
+        if list_entry is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a list.")
+
+            self.entries.append([key, None])
+            list_entry = [key, []]
+            self.lists.append(list_entry)
+
+        for value in values:
+            list_entry[1].insert(0, value)
+
+        return len(list_entry[1])
+
+
+
+
+    def rpush(self, key, values):
+        """Insert one or more values at the end of a list."""
+
+        self._purge_expired()
+
+        list_entry = None
+
+        for entry in self.lists:
+            if entry[0] == key:
+                list_entry = entry
+                break
+
+        if list_entry is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a list.")
+
+            self.entries.append([key, None])
+            list_entry = [key, []]
+            self.lists.append(list_entry)
+
+        for value in values:
+            list_entry[1].append(value)
+
+        return len(list_entry[1])
+
+
+
+    def lrange(self, key, start, stop):
+        """Return a range of list elements using inclusive indexes."""
+
+        self._remove_if_expired(key)
+
+        list_entry = None
+
+        for entry in self.lists:
+            if entry[0] == key:
+                list_entry = entry
+                break
+
+        if list_entry is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a list.")
+
+            return []
+
+        values = list_entry[1]
+        length = len(values)
+
+        # Support negative indexes.
+        if start < 0:
+            start = length + start
+
+        if stop < 0:
+            stop = length + stop
+
+
+        # Keep indexes within valid bounds.
+        start = max(start, 0)
+        stop = min(stop, length - 1)
+
+        if start > stop or start >= length:
+            return []
+
+        return values[start:stop + 1]
+        
+        
