@@ -3,3 +3,6 @@
 __pycache__/
 database/__pycache__/
 tests/__pycache__/
+
+# Ignore data.db file
+data.db
