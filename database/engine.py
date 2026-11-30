@@ -83,6 +83,26 @@ class DatabaseEngine:
             self.index.hset(key, field, value)
 
 
+        elif operation == "LPUSH":
+            if len(record) != 3:
+                raise ValueError("Invalid LPUSH record.")
+
+            key = record[1]
+            values = record[2]
+
+            self.index.lpush(key, values)
+
+
+        elif operation == "RPUSH":
+            if len(record) != 3:
+                raise ValueError("Invalid RPUSH record.")
+
+            key = record[1]
+            values = record[2]
+
+            self.index.rpush(key, values)
+
+
         else:
             raise ValueError(
                 f"Unknown database operation: {operation}"
@@ -225,8 +245,68 @@ class DatabaseEngine:
 
         return self.index.hgetall(key)
 
-    
 
+
+    def lpush(self, key, values):
+        """Insert values at the beginning of a list and persist the operation."""
+
+        values = list(values)
+
+        if not values:
+            raise ValueError("LPUSH requires at least one value.")
+
+        if self.index.exists(key):
+            is_list = False
+
+            for list_entry in self.index.lists:
+                if list_entry[0] == key:
+                    is_list = True
+                    break
+
+            if not is_list:
+                raise ValueError("WRONGTYPE: Key is not a list.")
+
+        record = ["LPUSH", key, values]
+
+        self.storage.append(record)
+
+        return self.index.lpush(key, values)
+        
+
+
+    def rpush(self, key, values):
+        """Insert values at the end of a list and persist the operation."""
+
+        values = list(values)
+
+        if not values:
+            raise ValueError("RPUSH requires at least one value.")
+
+        if self.index.exists(key):
+            is_list = False
+
+            for list_entry in self.index.lists:
+                if list_entry[0] == key:
+                    is_list = True
+                    break
+
+            if not is_list:
+                raise ValueError("WRONGTYPE: Key is not a list.")
+
+        record = ["RPUSH", key, values]
+
+        self.storage.append(record)
+
+        return self.index.rpush(key, values)
+
+
+
+    def lrange(self, key, start, stop):
+        """Retrieve a range of elements from a list."""
+
+        return self.index.lrange(key, start, stop)
+
+    
     
     def close(self):
         """Close the database and its persistent storage."""
