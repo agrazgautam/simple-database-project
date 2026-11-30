@@ -337,3 +337,86 @@ def test_hgetall_invalid_arguments(handler):
         handler.execute("HGETALL")
 
 
+
+
+def test_lpush_command(handler):
+    assert handler.execute("LPUSH colors red blue") == "2"
+
+    assert handler.execute("LRANGE colors 0 -1") == "blue\nred"
+
+
+def test_rpush_command(handler):
+    assert handler.execute("RPUSH colors red blue") == "2"
+
+    assert handler.execute("LRANGE colors 0 -1") == "red\nblue"
+
+
+def test_lpush_existing_list(handler):
+    handler.execute("RPUSH colors red blue")
+
+    assert handler.execute("LPUSH colors green") == "3"
+
+    assert handler.execute("LRANGE colors 0 -1") == (
+        "green\nred\nblue"
+    )
+
+
+def test_rpush_existing_list(handler):
+    handler.execute("RPUSH colors red blue")
+
+    assert handler.execute("RPUSH colors green") == "3"
+
+    assert handler.execute("LRANGE colors 0 -1") == (
+        "red\nblue\ngreen"
+    )
+
+
+def test_lrange_specific_range(handler):
+    handler.execute("RPUSH numbers one two three four")
+
+    assert handler.execute("LRANGE numbers 1 2") == (
+        "two\nthree"
+    )
+
+
+def test_lrange_negative_indexes(handler):
+    handler.execute("RPUSH numbers one two three four")
+
+    assert handler.execute("LRANGE numbers -2 -1") == (
+        "three\nfour"
+    )
+
+
+def test_lrange_empty_list(handler):
+    assert handler.execute("LRANGE unknown 0 -1") == "(nil)"
+
+
+def test_lpush_quoted_values(handler):
+    handler.execute('LPUSH messages "Hello there" "How are you?"')
+
+    assert handler.execute("LRANGE messages 0 -1") == (
+        "How are you?\nHello there"
+    )
+
+
+def test_lpush_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("LPUSH colors")
+
+
+def test_rpush_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("RPUSH colors")
+
+
+def test_lrange_invalid_arguments(handler):
+    with pytest.raises(ValueError):
+        handler.execute("LRANGE colors 0")
+
+
+def test_lrange_invalid_indexes(handler):
+    with pytest.raises(ValueError):
+        handler.execute("LRANGE colors abc xyz")
+
+
+
