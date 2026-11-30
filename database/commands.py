@@ -33,7 +33,10 @@ class CommandHandler:
 
             return self._set([parts[1], parts[2]])
 
-        arguments = command.split()[1:]
+
+        # arguments = command.split()[1:]
+        arguments = shlex.split(command)[1:]
+        
 
         # MSET
         if operation == "MSET":
@@ -94,6 +97,15 @@ class CommandHandler:
         elif operation == "HGETALL":
             return self._hgetall(arguments)
 
+
+        elif operation == "LPUSH":
+            return self._lpush(arguments)
+
+        elif operation == "RPUSH":
+            return self._rpush(arguments)
+
+        elif operation == "LRANGE":
+            return self._lrange(arguments)
 
 
         else:
@@ -286,5 +298,55 @@ class CommandHandler:
 
         return "\n".join(output)
 
+
+    def _lpush(self, arguments):
+        """Insert values at the beginning of a list."""
+
+        if len(arguments) < 2:
+            raise ValueError("Usage: LPUSH key value [value ...]")
+
+        key = arguments[0]
+        values = arguments[1:]
+
+        result = self.engine.lpush(key, values)
+
+        return str(result)
+
+
+    def _rpush(self, arguments):
+        """Insert values at the end of a list."""
+
+        if len(arguments) < 2:
+            raise ValueError("Usage: RPUSH key value [value ...]")
+
+        key = arguments[0]
+        values = arguments[1:]
+
+        result = self.engine.rpush(key, values)
+
+        return str(result)
+    
+
+
+    def _lrange(self, arguments):
+        """Retrieve a range of elements from a list."""
+
+        if len(arguments) != 3:
+            raise ValueError("Usage: LRANGE key start stop")
+
+        key = arguments[0]
+
+        try:
+            start = int(arguments[1])
+            stop = int(arguments[2])
+        except ValueError:
+            raise ValueError("LRANGE indexes must be integers.")
+
+        results = self.engine.lrange(key, start, stop)
+
+        if not results:
+            return "(nil)"
+
+        return "\n".join(str(value) for value in results)
 
 
