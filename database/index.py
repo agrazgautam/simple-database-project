@@ -421,4 +421,52 @@ class DatabaseIndex:
 
         return values[start:stop + 1]
         
-        
+
+    def incr(self, key):
+        """Increment a numeric value by one."""
+
+        self._purge_expired()
+
+        current_value = self.get(key)
+
+        if current_value is None:
+            new_value = 1
+            self.set(key, str(new_value))
+            return new_value
+
+        try:
+            numeric_value = int(current_value)
+        except (ValueError, TypeError):
+            raise ValueError("Value is not an integer.")
+
+        new_value = numeric_value + 1
+
+        self.set(key, str(new_value))
+
+        return new_value
+
+
+
+
+    def decr(self, key):
+        """Decrement a numeric value by one."""
+
+        self._purge_expired()
+
+        current_value = self.get(key)
+
+        if current_value is None:
+            new_value = -1
+            self.set(key, str(new_value))
+            return new_value
+
+        try:
+            numeric_value = int(current_value)
+        except (ValueError, TypeError):
+            raise ValueError("Value is not an integer.")
+
+        new_value = numeric_value - 1
+
+        self.set(key, str(new_value))
+
+        return new_value
