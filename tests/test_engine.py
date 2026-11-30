@@ -509,3 +509,95 @@ def test_hset_rejects_normal_key(database):
     assert database.get("name") == "Agraj"
 
 
+
+def test_lpush(database):
+    assert database.lpush("colors", ["red", "blue"]) == 2
+
+    assert database.lrange("colors", 0, -1) == ["blue", "red"]
+
+
+def test_rpush(database):
+    assert database.rpush("colors", ["red", "blue"]) == 2
+
+    assert database.lrange("colors", 0, -1) == ["red", "blue"]
+
+
+def test_lpush_and_rpush(database):
+    database.rpush("colors", ["red", "blue"])
+    database.lpush("colors", ["green"])
+    database.rpush("colors", ["yellow"])
+
+    assert database.lrange("colors", 0, -1) == [
+        "green", "red", "blue", "yellow"
+    ]
+
+
+def test_list_persistence(database, tmp_path):
+    filename = str(tmp_path / "list_test.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.rpush("colors", ["red", "blue"])
+    first_database.lpush("colors", ["green"])
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.lrange("colors", 0, -1) == [
+        "green", "red", "blue"
+    ]
+
+    second_database.close()
+
+
+def test_list_update_persistence(database, tmp_path):
+    filename = str(tmp_path / "list_update_test.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.rpush("numbers", ["one", "two"])
+    first_database.rpush("numbers", ["three"])
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.lrange("numbers", 0, -1) == [
+        "one", "two", "three"
+    ]
+
+    second_database.close()
+
+
+def test_lpush_wrong_type(database):
+    database.set("username", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.lpush("username", ["Gautam"])
+
+
+def test_rpush_wrong_type(database):
+    database.set("username", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.rpush("username", ["Gautam"])
+
+
+def test_lrange_wrong_type(database):
+    database.set("username", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.lrange("username", 0, -1)
+
+
+def test_empty_lpush(database):
+    with pytest.raises(ValueError):
+        database.lpush("colors", [])
+
+
+def test_empty_rpush(database):
+    with pytest.raises(ValueError):
+        database.rpush("colors", [])
+
+
