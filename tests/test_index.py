@@ -303,3 +303,98 @@ def test_delete_clears_hash(index):
     assert index.hgetall("user:1") == []
     assert index.exists("user:1") is False
 
+
+
+def test_lpush(index):
+    assert index.lpush("colors", ["red", "blue"]) == 2
+
+    assert index.lrange("colors", 0, -1) == ["blue", "red"]
+
+
+def test_rpush(index):
+    assert index.rpush("colors", ["red", "blue"]) == 2
+
+    assert index.lrange("colors", 0, -1) == ["red", "blue"]
+
+
+def test_lpush_existing_list(index):
+    index.rpush("colors", ["red", "blue"])
+
+    assert index.lpush("colors", ["green"]) == 3
+
+    assert index.lrange("colors", 0, -1) == [
+        "green", "red", "blue"
+    ]
+
+
+def test_rpush_existing_list(index):
+    index.rpush("colors", ["red", "blue"])
+
+    assert index.rpush("colors", ["green"]) == 3
+
+    assert index.lrange("colors", 0, -1) == [
+        "red", "blue", "green"
+    ]
+
+
+def test_lpush_multiple_values(index):
+    index.lpush("colors", ["red", "blue", "green"])
+
+    assert index.lrange("colors", 0, -1) == [
+        "green", "blue", "red"
+    ]
+
+
+def test_lrange_inclusive_indexes(index):
+    index.rpush("numbers", ["one", "two", "three", "four"])
+
+    assert index.lrange("numbers", 1, 2) == ["two", "three"]
+
+
+def test_lrange_negative_indexes(index):
+    index.rpush("numbers", ["one", "two", "three", "four"])
+
+    assert index.lrange("numbers", -2, -1) == ["three", "four"]
+
+
+def test_lrange_missing_key(index):
+    assert index.lrange("unknown", 0, -1) == []
+
+
+def test_lrange_out_of_bounds(index):
+    index.rpush("numbers", ["one", "two"])
+
+    assert index.lrange("numbers", 5, 10) == []
+
+
+def test_list_wrong_type(index):
+    index.set("username", "Agraj")
+
+    with pytest.raises(ValueError):
+        index.lpush("username", ["Gautam"])
+
+    with pytest.raises(ValueError):
+        index.rpush("username", ["Gautam"])
+
+    with pytest.raises(ValueError):
+        index.lrange("username", 0, -1)
+
+
+def test_set_overwrites_list(index):
+    index.rpush("colors", ["red", "blue"])
+
+    index.set("colors", "green")
+
+    assert index.get("colors") == "green"
+
+    with pytest.raises(ValueError):
+        index.lrange("colors", 0, -1)
+
+
+def test_delete_removes_list(index):
+    index.rpush("colors", ["red", "blue"])
+
+    assert index.delete("colors") is True
+    assert index.lrange("colors", 0, -1) == []
+
+
