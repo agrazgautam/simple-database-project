@@ -306,8 +306,29 @@ class DatabaseEngine:
 
         return self.index.lrange(key, start, stop)
 
-    
-    
+
+    def incr(self, key):
+        """Increment a numeric value and persist the result."""
+
+        new_value = self.index.incr(key)
+
+        self.storage.append(["SET", key, str(new_value)])
+
+        return new_value
+
+
+
+    def decr(self, key):
+        """Decrement a numeric value and persist the result."""
+
+        new_value = self.index.decr(key)
+
+        self.storage.append(["SET", key, str(new_value)])
+
+        return new_value
+
+
+
     def close(self):
         """Close the database and its persistent storage."""
 
