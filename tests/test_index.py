@@ -398,3 +398,71 @@ def test_delete_removes_list(index):
     assert index.lrange("colors", 0, -1) == []
 
 
+
+def test_incr_existing_value(index):
+    index.set("counter", "10")
+
+    assert index.incr("counter") == 11
+    assert index.get("counter") == "11"
+
+
+def test_incr_missing_key(index):
+    assert index.incr("counter") == 1
+    assert index.get("counter") == "1"
+
+
+def test_incr_multiple_times(index):
+    index.set("counter", "0")
+
+    assert index.incr("counter") == 1
+    assert index.incr("counter") == 2
+    assert index.incr("counter") == 3
+
+
+def test_decr_existing_value(index):
+    index.set("counter", "10")
+
+    assert index.decr("counter") == 9
+    assert index.get("counter") == "9"
+
+
+def test_decr_missing_key(index):
+    assert index.decr("counter") == -1
+    assert index.get("counter") == "-1"
+
+
+def test_decr_multiple_times(index):
+    index.set("counter", "0")
+
+    assert index.decr("counter") == -1
+    assert index.decr("counter") == -2
+    assert index.decr("counter") == -3
+
+
+def test_incr_negative_value(index):
+    index.set("counter", "-5")
+
+    assert index.incr("counter") == -4
+
+
+def test_decr_negative_value(index):
+    index.set("counter", "-5")
+
+    assert index.decr("counter") == -6
+
+
+def test_incr_non_integer(index):
+    index.set("name", "Agraj")
+
+    with pytest.raises(ValueError):
+        index.incr("name")
+
+
+def test_decr_non_integer(index):
+    index.set("name", "Agraj")
+
+    with pytest.raises(ValueError):
+        index.decr("name")
+
+
+        
