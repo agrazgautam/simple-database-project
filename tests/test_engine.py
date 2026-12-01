@@ -601,3 +601,92 @@ def test_empty_rpush(database):
         database.rpush("colors", [])
 
 
+
+
+def test_incr_existing_value(database):
+    database.set("counter", "10")
+
+    assert database.incr("counter") == 11
+    assert database.get("counter") == "11"
+
+
+def test_incr_missing_key(database):
+    assert database.incr("counter") == 1
+    assert database.get("counter") == "1"
+
+
+def test_decr_existing_value(database):
+    database.set("counter", "10")
+
+    assert database.decr("counter") == 9
+    assert database.get("counter") == "9"
+
+
+def test_decr_missing_key(database):
+    assert database.decr("counter") == -1
+    assert database.get("counter") == "-1"
+
+
+def test_incr_persistence(database, tmp_path):
+    filename = str(tmp_path / "incr_test.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("counter", "10")
+    first_database.incr("counter")
+    first_database.incr("counter")
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("counter") == "12"
+
+    second_database.close()
+
+
+def test_decr_persistence(database, tmp_path):
+    filename = str(tmp_path / "decr_test.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("counter", "10")
+    first_database.decr("counter")
+    first_database.decr("counter")
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("counter") == "8"
+
+    second_database.close()
+
+
+def test_incr_non_integer(database):
+    database.set("name", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.incr("name")
+
+
+def test_decr_non_integer(database):
+    database.set("name", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.decr("name")
+
+
+def test_incr_hash_wrong_type(database):
+    database.hset("user:1", "name", "Agraj")
+
+    with pytest.raises(ValueError):
+        database.incr("user:1")
+
+
+def test_incr_list_wrong_type(database):
+    database.rpush("tasks", ["Study"])
+
+    with pytest.raises(ValueError):
+        database.incr("tasks")
+
