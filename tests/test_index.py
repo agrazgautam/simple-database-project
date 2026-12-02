@@ -465,4 +465,62 @@ def test_decr_non_integer(index):
         index.decr("name")
 
 
+
+def test_incr_preserves_expiration(index):
+    import time
+
+    index.set("counter", "10")
+
+    expiration = time.time() + 100
+    index.set_expiration("counter", expiration)
+
+    assert index.incr("counter") == 11
+
+    assert index.ttl("counter") > 0
+
+    for entry in index.expirations:
+        if entry[0] == "counter":
+            assert entry[1] == expiration
+            break
+    else:
+        assert False, "Expiration metadata was removed."
+
+
+def test_decr_preserves_expiration(index):
+    import time
+
+    index.set("counter", "10")
+
+    expiration = time.time() + 100
+    index.set_expiration("counter", expiration)
+
+    assert index.decr("counter") == 9
+
+    assert index.ttl("counter") > 0
+
+    for entry in index.expirations:
+        if entry[0] == "counter":
+            assert entry[1] == expiration
+            break
+    else:
+        assert False, "Expiration metadata was removed."
+
+
+def test_incr_rejects_empty_hash(index):
+    index.hset("user", "name", "Agraj")
+    index.delete("user")
+
+    # Create a hash with an empty field value.
+    index.hset("user", "empty", "")
+
+    with pytest.raises(ValueError):
+        index.incr("user")
+
+
+def test_incr_rejects_list(index):
+    index.rpush("tasks", ["Study"])
+
+    with pytest.raises(ValueError):
+        index.incr("tasks")
         
+             

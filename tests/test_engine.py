@@ -690,3 +690,59 @@ def test_incr_list_wrong_type(database):
     with pytest.raises(ValueError):
         database.incr("tasks")
 
+
+
+def test_incr_preserves_ttl_after_restart(tmp_path):
+    import time
+
+    filename = str(tmp_path / "incr_ttl.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("counter", "10")
+    first_database.expire("counter", 300)
+
+    first_database.incr("counter")
+
+    first_ttl = first_database.ttl("counter")
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("counter") == "11"
+
+    second_ttl = second_database.ttl("counter")
+
+    assert second_ttl > 0
+    assert second_ttl <= first_ttl
+
+    second_database.close()
+
+
+def test_decr_preserves_ttl_after_restart(tmp_path):
+    filename = str(tmp_path / "decr_ttl.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("counter", "10")
+    first_database.expire("counter", 300)
+
+    first_database.decr("counter")
+
+    first_ttl = first_database.ttl("counter")
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("counter") == "9"
+
+    second_ttl = second_database.ttl("counter")
+
+    assert second_ttl > 0
+    assert second_ttl <= first_ttl
+
+    second_database.close()
+
+    
