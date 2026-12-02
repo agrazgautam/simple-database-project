@@ -422,17 +422,36 @@ class DatabaseIndex:
         return values[start:stop + 1]
         
 
+
     def incr(self, key):
         """Increment a numeric value by one."""
 
         self._purge_expired()
 
         current_value = self.get(key)
+        current_hash_value = []
+        current_list_value = []
+
+        if current_value is None:
+            current_hash_value = self.hgetall(key)
+            try:
+                current_list_value = self.lrange(key, 0, -1)
+            except:
+                current_list_value = []
+
+
+        if current_list_value != []:
+            raise ValueError("Value is a list")
+
+        if current_hash_value != []:
+            raise ValueError("Value is a hash")
+        
 
         if current_value is None:
             new_value = 1
             self.set(key, str(new_value))
             return new_value
+        
 
         try:
             numeric_value = int(current_value)
@@ -454,6 +473,22 @@ class DatabaseIndex:
         self._purge_expired()
 
         current_value = self.get(key)
+        current_hash_value = []
+        current_list_value = []
+
+        if current_value is None:
+            current_hash_value = self.hgetall(key)
+            try:
+                current_list_value = self.lrange(key, 0, -1)
+            except:
+                current_list_value = []
+
+
+        if current_list_value != []:
+            raise ValueError("Value is a list")
+
+        if current_hash_value != []:
+            raise ValueError("Value is a hash")
 
         if current_value is None:
             new_value = -1
