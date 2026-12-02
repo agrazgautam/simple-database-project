@@ -448,8 +448,12 @@ class DatabaseIndex:
         
 
         if current_value is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a string.")
+
             new_value = 1
-            self.set(key, str(new_value))
+            self.entries.append([key, str(new_value)])
+
             return new_value
         
 
@@ -460,7 +464,12 @@ class DatabaseIndex:
 
         new_value = numeric_value + 1
 
-        self.set(key, str(new_value))
+        # Update the existing entry directly.
+        # Do not call set(), because set() clears expiration metadata.
+        for entry in self.entries:
+            if entry[0] == key:
+                entry[1] = str(new_value)
+                return new_value
 
         return new_value
 
@@ -491,8 +500,12 @@ class DatabaseIndex:
             raise ValueError("Value is a hash")
 
         if current_value is None:
+            if self.exists_without_expiration_check(key):
+                raise ValueError("WRONGTYPE: Key is not a string.")
+
             new_value = -1
-            self.set(key, str(new_value))
+            self.entries.append([key, str(new_value)])
+
             return new_value
 
         try:
@@ -502,6 +515,10 @@ class DatabaseIndex:
 
         new_value = numeric_value - 1
 
-        self.set(key, str(new_value))
+        # Update the existing entry directly.
+        for entry in self.entries:
+            if entry[0] == key:
+                entry[1] = str(new_value)
+                return new_value
 
         return new_value
