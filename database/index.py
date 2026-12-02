@@ -26,6 +26,16 @@ class DatabaseIndex:
         self.lists = []
 
 
+    def clear(self):
+        """Remove all keys and associated data from the index."""
+
+        self.entries.clear()
+        self.expirations.clear()
+        self.hashes.clear()
+        self.lists.clear()
+
+
+
     def _clear_expiration(self, key):
         """Remove expiration metadata for a key."""
 
