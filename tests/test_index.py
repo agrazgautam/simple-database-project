@@ -522,5 +522,53 @@ def test_incr_rejects_list(index):
 
     with pytest.raises(ValueError):
         index.incr("tasks")
-        
-             
+
+
+
+def test_clear_removes_all_entries(index):
+    index.set("name", "Agraj")
+    index.set("age", "22")
+
+    index.clear()
+
+    assert index.get("name") is None
+    assert index.get("age") is None
+    assert index.entries == []
+
+
+def test_clear_removes_expirations(index):
+    index.set("name", "Agraj")
+    index.set_expiration("name", 100)
+
+    index.clear()
+
+    assert index.expirations == []
+    assert index.ttl("name") == -2
+
+
+def test_clear_removes_hashes(index):
+    index.hset("user:1", "name", "Agraj")
+
+    index.clear()
+
+    assert index.hget("user:1", "name") is None
+    assert index.hashes == []
+
+
+def test_clear_removes_lists(index):
+    index.rpush("tasks", "task1")
+    index.rpush("tasks", "task2")
+
+    index.clear()
+
+    assert index.lrange("tasks", 0, -1) == []
+    assert index.lists == []
+
+
+def test_clear_empty_index(index):
+    index.clear()
+
+    assert index.entries == []
+    assert index.expirations == []
+    assert index.hashes == []
+    assert index.lists == []
