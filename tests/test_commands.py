@@ -420,3 +420,31 @@ def test_lrange_invalid_indexes(handler):
 
 
 
+def test_incr_command(handler):
+    assert handler.execute("INCR counter") == "1"
+    assert handler.execute("INCR counter") == "2"
+
+
+def test_decr_command(handler):
+    assert handler.execute("DECR counter") == "-1"
+    assert handler.execute("DECR counter") == "-2"
+
+
+def test_incr_existing_value(handler):
+    handler.execute("SET counter 10")
+
+    assert handler.execute("INCR counter") == "11"
+
+
+def test_decr_existing_value(handler):
+    handler.execute("SET counter 10")
+
+    assert handler.execute("DECR counter") == "9"
+
+
+def test_incr_invalid_arguments(handler):
+    assert handler.execute("INCR") == "ERROR: Usage: INCR <key>"
+
+
+def test_decr_invalid_arguments(handler):
+    assert handler.execute("DECR") == "ERROR: Usage: DECR <key>"
