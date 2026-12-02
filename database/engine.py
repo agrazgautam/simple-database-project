@@ -102,6 +102,20 @@ class DatabaseEngine:
 
             self.index.rpush(key, values)
 
+        
+        elif operation == "INCR":
+            if len(record) != 2:
+                raise ValueError("Invalid INCR record.")
+
+            self.index.incr(record[1])
+
+
+        elif operation == "DECR":
+            if len(record) != 2:
+                raise ValueError("Invalid DECR record.")
+
+            self.index.decr(record[1])
+
 
         else:
             raise ValueError(
@@ -312,7 +326,7 @@ class DatabaseEngine:
 
         new_value = self.index.incr(key)
 
-        self.storage.append(["SET", key, str(new_value)])
+        self.storage.append(["INCR", key])
 
         return new_value
 
@@ -323,7 +337,7 @@ class DatabaseEngine:
 
         new_value = self.index.decr(key)
 
-        self.storage.append(["SET", key, str(new_value)])
+        self.storage.append(["DECR", key])
 
         return new_value
 
