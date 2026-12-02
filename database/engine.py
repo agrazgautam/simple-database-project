@@ -117,6 +117,13 @@ class DatabaseEngine:
             self.index.decr(record[1])
 
 
+        elif operation == "FLUSHDB":
+            if len(record) != 1:
+                raise ValueError("Invalid FLUSHDB record.")
+
+            self.index.clear()
+
+
         else:
             raise ValueError(
                 f"Unknown database operation: {operation}"
@@ -340,6 +347,17 @@ class DatabaseEngine:
         self.storage.append(["DECR", key])
 
         return new_value
+
+
+
+    def flushdb(self):
+        """Remove all database data and persist the operation."""
+
+        self.storage.append(["FLUSHDB"])
+
+        self.index.clear()
+
+        return "OK"
 
 
 
