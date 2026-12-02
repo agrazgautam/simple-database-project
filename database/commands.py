@@ -108,6 +108,13 @@ class CommandHandler:
             return self._lrange(arguments)
 
 
+        elif operation == "INCR":
+            return self._incr(arguments)
+
+        elif operation == "DECR":
+            return self._decr(arguments)
+
+
         else:
             return f"ERROR: Unknown command '{operation}'."
         
@@ -348,5 +355,27 @@ class CommandHandler:
             return "(nil)"
 
         return "\n".join(str(value) for value in results)
+
+
+    def _incr(self, arguments):
+        """Increment a numeric value."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: INCR <key>"
+
+        result = self.engine.incr(arguments[0])
+
+        return str(result)
+
+
+    def _decr(self, arguments):
+        """Decrement a numeric value."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: DECR <key>"
+
+        result = self.engine.decr(arguments[0])
+
+        return str(result)
 
 
