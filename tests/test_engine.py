@@ -745,4 +745,67 @@ def test_decr_preserves_ttl_after_restart(tmp_path):
 
     second_database.close()
 
-    
+
+
+def test_flushdb_removes_all_keys(database):
+    database.set("name", "Agraj")
+    database.set("age", "22")
+
+    database.flushdb()
+
+    assert database.get("name") is None
+    assert database.get("age") is None
+
+
+def test_flushdb_removes_hashes_and_lists(database):
+    database.hset("user:1", "name", "Agraj")
+    database.rpush("tasks", "task1")
+
+    database.flushdb()
+
+    assert database.hget("user:1", "name") is None
+    assert database.lrange("tasks", 0, -1) == []
+
+
+def test_flushdb_removes_expirations(database):
+    database.set("session", "active")
+    database.expire("session", 300)
+
+    database.flushdb()
+
+    assert database.get("session") is None
+    assert database.ttl("session") == -2
+
+
+
+def test_flushdb_persists_after_restart(tmp_path):
+    filename = str(tmp_path / "flushdb.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("name", "Agraj")
+    first_database.hset("user:1", "name", "Agraj")
+    first_database.rpush("tasks", "task1")
+
+    first_database.flushdb()
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("name") is None
+    assert second_database.hget("user:1", "name") is None
+    assert second_database.lrange("tasks", 0, -1) == []
+
+    second_database.close()
+
+
+
+def test_database_works_after_flushdb(database):
+    database.set("old_key", "old_value")
+
+    database.flushdb()
+
+    database.set("new_key", "new_value")
+
+    assert database.get("old_key") is None
+    assert database.get("new_key") == "new_value"
