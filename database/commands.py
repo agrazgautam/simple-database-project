@@ -156,7 +156,8 @@ class CommandHandler:
         value = self.engine.get(arguments[0])
 
         if value is None:
-            return "(nil)"
+            # return "(nil)"
+            return None
 
         return value
 
@@ -215,7 +216,7 @@ class CommandHandler:
         results = []
 
         for value in values:
-            results.append("(nil)" if value is None else value)
+            results.append("nil" if value is None else value)
 
         return "\n".join(results)
     
@@ -228,7 +229,8 @@ class CommandHandler:
         keys = self.engine.range_keys(start, end)
 
         if not keys:
-            return "(nil)"
+            # return "(nil)"
+            return None
 
         return "\n".join(keys)
 
@@ -294,7 +296,8 @@ class CommandHandler:
         result = self.engine.hget(key, field)
 
         if result is None:
-            return "(nil)"
+            # return "(nil)"
+            return None
 
         return str(result)
 
@@ -310,7 +313,8 @@ class CommandHandler:
         results = self.engine.hgetall(key)
 
         if not results:
-            return "(nil)"
+            # return "(nil)"
+            return None
 
         output = []
 
@@ -367,7 +371,8 @@ class CommandHandler:
         results = self.engine.lrange(key, start, stop)
 
         if not results:
-            return "(nil)"
+            # return "(nil)"
+            return None
 
         return "\n".join(str(value) for value in results)
 
