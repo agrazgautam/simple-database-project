@@ -2,6 +2,7 @@
 engine.py
 """
 
+import copy
 
 from database.index import DatabaseIndex
 from database.storage import Storage
@@ -21,8 +22,32 @@ class DatabaseEngine:
         self.index = DatabaseIndex()
         self.storage = Storage(filename)
 
+        self.transaction_active = False
+        self.transaction_records = []
+        self.original_index = None
+
         # Recover the database state from the operation log.
         self._recover()
+
+
+
+    def _persist(self, record):
+        """Persist a record or buffer it during a transaction."""
+
+        if self.transaction_active:
+            self.transaction_records.append(record)
+        else:
+            self.storage.append(record)
+
+
+    def _persist_batch(self, records):
+        """Persist multiple records or buffer them during a transaction."""
+
+        if self.transaction_active:
+            self.transaction_records.extend(records)
+        else:
+            self.storage.append_batch(records)
+
 
 
     def _recover(self):
@@ -137,7 +162,8 @@ class DatabaseEngine:
         record = ["SET", key, value]
 
         # Persist first.
-        self.storage.append(record)
+        # self.storage.append(record)
+        self._persist(record)
 
         # Update the in-memory index.
         self.index.set(key, value)
@@ -157,7 +183,8 @@ class DatabaseEngine:
         record = ["DEL", key]
 
         # Persist deletion first.
-        self.storage.append(record)
+        # self.storage.append(record)
+        self._persist(record)
 
         # Update the in-memory index.
         self.index.delete(key)
@@ -183,7 +210,8 @@ class DatabaseEngine:
         for key, value in pairs:
             records.append(["SET", key, value])
 
-        self.storage.append_batch(records)
+        # self.storage.append_batch(records)
+        self._persist_batch(records)
 
         for key, value in pairs:
             self.index.set(key, value)
@@ -215,7 +243,8 @@ class DatabaseEngine:
         record = ["EXPIRE", key, expiration_timestamp]
 
         # Persist expiration first.
-        self.storage.append(record)
+        
+        self._persist(record)
 
         # Update the in-memory index.
         return self.index.set_expiration(
@@ -248,7 +277,8 @@ class DatabaseEngine:
         record = ["HSET", key, field, value]
 
         # Persist the operation first.
-        self.storage.append(record)
+        # self.storage.append(record)
+        self._persist(record)
 
         # Update the in-memory index.
         return self.index.hset(key, field, value)
@@ -289,7 +319,8 @@ class DatabaseEngine:
 
         record = ["LPUSH", key, values]
 
-        self.storage.append(record)
+        
+        self._persist(record)
 
         return self.index.lpush(key, values)
         
@@ -316,7 +347,8 @@ class DatabaseEngine:
 
         record = ["RPUSH", key, values]
 
-        self.storage.append(record)
+        
+        self._persist(record)
 
         return self.index.rpush(key, values)
 
@@ -333,7 +365,8 @@ class DatabaseEngine:
 
         new_value = self.index.incr(key)
 
-        self.storage.append(["INCR", key])
+        # self.storage.append(["INCR", key])
+        self._persist(["INCR", key])
 
         return new_value
 
@@ -344,7 +377,8 @@ class DatabaseEngine:
 
         new_value = self.index.decr(key)
 
-        self.storage.append(["DECR", key])
+        # self.storage.append(["DECR", key])
+        self._persist(["DECR", key])
 
         return new_value
 
@@ -353,12 +387,58 @@ class DatabaseEngine:
     def flushdb(self):
         """Remove all database data and persist the operation."""
 
-        self.storage.append(["FLUSHDB"])
+        # self.storage.append(["FLUSHDB"])
+        self._persist(["FLUSHDB"])
 
         self.index.clear()
 
         return "OK"
 
+
+    def begin(self):
+        """Start a transaction."""
+
+        if self.transaction_active:
+            raise ValueError("A transaction is already active.")
+
+        self.original_index = self.index
+        self.index = copy.deepcopy(self.index)
+
+        self.transaction_records = []
+        self.transaction_active = True
+
+        return True
+
+
+    def commit(self):
+        """Persist all buffered operations and finish the transaction."""
+
+        if not self.transaction_active:
+            raise ValueError("No active transaction.")
+
+        if self.transaction_records:
+            self.storage.append_batch(self.transaction_records)
+
+        self.original_index = None
+        self.transaction_records = []
+        self.transaction_active = False
+
+        return True
+
+
+    def abort(self):
+        """Discard buffered operations and restore the original index."""
+
+        if not self.transaction_active:
+            raise ValueError("No active transaction.")
+
+        self.index = self.original_index
+
+        self.original_index = None
+        self.transaction_records = []
+        self.transaction_active = False
+
+        return True
 
 
     def close(self):
