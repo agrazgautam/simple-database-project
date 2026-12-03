@@ -473,3 +473,68 @@ def test_flushdb_allows_new_operations(handler):
 
     assert handler.execute("SET name Agraj") == "OK"
     assert handler.execute("GET name") == "Agraj"
+
+
+def test_begin_command(handler):
+    assert handler.execute("BEGIN") == "OK"
+    assert handler.engine.transaction_active is True
+
+    handler.execute("ABORT")
+
+
+def test_commit_command(handler):
+    assert handler.execute("BEGIN") == "OK"
+    assert handler.execute("SET name Agraj") == "OK"
+
+    assert handler.execute("MSET city Denton age 22") == "OK"
+
+    assert handler.execute("HSET user:1 name Agraj") == "1"
+    assert handler.execute("HSET user:1 city Denton") == "1"
+
+    assert handler.execute("COMMIT") == "OK"
+
+    assert handler.execute("GET name") == "Agraj"
+    assert handler.execute("GET city") == "Denton"
+    assert handler.execute("GET age") == "22"
+    assert handler.execute("HGET user:1 name") == "Agraj"
+    assert handler.execute("HGET user:1 city") == "Denton"
+
+    assert handler.engine.transaction_active is False
+
+
+def test_abort_command(handler):
+    handler.execute("SET name Agraj")
+
+    handler.execute("BEGIN")
+    handler.execute("SET name Changed")
+
+    assert handler.execute("ABORT") == "OK"
+    assert handler.execute("GET name") == "Agraj"
+
+
+def test_nested_begin_command(handler):
+    handler.execute("BEGIN")
+
+    result = handler.execute("BEGIN")
+
+    assert result.startswith("ERROR:")
+
+    handler.execute("ABORT")
+
+def test_commit_without_begin_command(handler):
+    result = handler.execute("COMMIT")
+
+    assert result.startswith("ERROR:")
+
+
+
+def test_abort_without_begin_command(handler):
+    result = handler.execute("ABORT")
+
+    assert result.startswith("ERROR:")
+
+
+def test_transaction_commands_reject_arguments(handler):
+    assert handler.execute("BEGIN extra") == "ERROR: Usage: BEGIN"
+    assert handler.execute("COMMIT extra") == "ERROR: Usage: COMMIT"
+    assert handler.execute("ABORT extra") == "ERROR: Usage: ABORT"
