@@ -448,3 +448,28 @@ def test_incr_invalid_arguments(handler):
 
 def test_decr_invalid_arguments(handler):
     assert handler.execute("DECR") == "ERROR: Usage: DECR <key>"
+
+
+
+def test_flushdb_command(handler):
+    handler.execute("SET name Agraj")
+    handler.execute("SET age 22")
+
+    assert handler.execute("FLUSHDB") == "OK"
+
+    assert handler.execute("GET name") == "(nil)"
+    assert handler.execute("GET age") == "(nil)"
+
+
+def test_flushdb_invalid_arguments(handler):
+    assert (
+        handler.execute("FLUSHDB extra")
+        == "ERROR: FLUSHDB does not accept arguments"
+    )
+
+
+def test_flushdb_allows_new_operations(handler):
+    handler.execute("FLUSHDB")
+
+    assert handler.execute("SET name Agraj") == "OK"
+    assert handler.execute("GET name") == "Agraj"
