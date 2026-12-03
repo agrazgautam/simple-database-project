@@ -36,6 +36,17 @@ class CommandHandler:
 
         # arguments = command.split()[1:]
         arguments = shlex.split(command)[1:]
+
+        # Transaction commands
+        if operation == "BEGIN":
+            return self._begin(arguments)
+
+        elif operation == "COMMIT":
+            return self._commit(arguments)
+
+        elif operation == "ABORT":
+            return self._abort(arguments)
+
         
 
         # MSET
@@ -391,4 +402,46 @@ class CommandHandler:
             return "ERROR: FLUSHDB does not accept arguments"
 
         return self.engine.flushdb()
+
+
+    def _begin(self, arguments):
+        """Start a transaction."""
+
+        if arguments:
+            return "ERROR: Usage: BEGIN"
+
+        try:
+            self.engine.begin()
+        except ValueError as error:
+            return f"ERROR: {error}"
+
+        return "OK"
+
+
+    def _commit(self, arguments):
+        """Commit the active transaction."""
+
+        if arguments:
+            return "ERROR: Usage: COMMIT"
+
+        try:
+            self.engine.commit()
+        except ValueError as error:
+            return f"ERROR: {error}"
+
+        return "OK"
+
+
+    def _abort(self, arguments):
+        """Abort the active transaction."""
+
+        if arguments:
+            return "ERROR: Usage: ABORT"
+
+        try:
+            self.engine.abort()
+        except ValueError as error:
+            return f"ERROR: {error}"
+
+        return "OK"
 
