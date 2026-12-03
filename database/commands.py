@@ -115,6 +115,10 @@ class CommandHandler:
             return self._decr(arguments)
 
 
+        elif operation == "FLUSHDB":
+            return self._flushdb(arguments)
+
+
         else:
             return f"ERROR: Unknown command '{operation}'."
         
@@ -378,4 +382,13 @@ class CommandHandler:
 
         return str(result)
 
+
+
+    def _flushdb(self, arguments):
+        """Remove all keys from the database."""
+
+        if len(arguments) != 0:
+            return "ERROR: FLUSHDB does not accept arguments"
+
+        return self.engine.flushdb()
 
