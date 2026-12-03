@@ -809,3 +809,122 @@ def test_database_works_after_flushdb(database):
 
     assert database.get("old_key") is None
     assert database.get("new_key") == "new_value"
+
+
+def test_begin_transaction(database):
+    database.begin()
+
+    assert database.transaction_active is True
+
+    database.abort()
+
+
+def test_abort_transaction(database):
+    database.set("name", "Agraj")
+
+    database.begin()
+    database.set("name", "Changed")
+    database.set("age", "22")
+
+    database.abort()
+
+    assert database.get("name") == "Agraj"
+    assert database.get("age") is None
+    assert database.transaction_active is False
+
+
+def test_commit_transaction(database):
+    database.begin()
+
+    database.set("name", "Agraj")
+    database.set("age", "22")
+
+    database.commit()
+
+    assert database.get("name") == "Agraj"
+    assert database.get("age") == "22"
+    assert database.transaction_active is False
+
+
+
+def test_transaction_reads_own_writes(database):
+    database.begin()
+
+    database.set("name", "Agraj")
+
+    assert database.get("name") == "Agraj"
+
+    database.abort()
+
+
+
+
+def test_commit_persists_after_restart(tmp_path):
+    filename = str(tmp_path / "transaction.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.begin()
+    first_database.set("name", "Agraj")
+    first_database.set("age", "22")
+    first_database.commit()
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("name") == "Agraj"
+    assert second_database.get("age") == "22"
+
+    second_database.close()
+
+
+
+def test_abort_does_not_persist_after_restart(tmp_path):
+    filename = str(tmp_path / "abort.db")
+
+    first_database = DatabaseEngine(filename)
+
+    first_database.set("name", "Agraj")
+
+    first_database.begin()
+    first_database.set("name", "Changed")
+    first_database.set("age", "22")
+    first_database.abort()
+
+    first_database.close()
+
+    second_database = DatabaseEngine(filename)
+
+    assert second_database.get("name") == "Agraj"
+    assert second_database.get("age") is None
+
+    second_database.close()
+
+
+def test_nested_transaction_rejected(database):
+    database.begin()
+
+    try:
+        database.begin()
+        assert False, "Expected ValueError."
+    except ValueError:
+        pass
+
+    database.abort()
+
+
+def test_commit_without_transaction_rejected(database):
+    try:
+        database.commit()
+        assert False, "Expected ValueError."
+    except ValueError:
+        pass
+
+
+def test_abort_without_transaction_rejected(database):
+    try:
+        database.abort()
+        assert False, "Expected ValueError."
+    except ValueError:
+        pass
