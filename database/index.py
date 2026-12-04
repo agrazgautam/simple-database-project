@@ -447,7 +447,7 @@ class DatabaseIndex:
             current_hash_value = self.hgetall(key)
             try:
                 current_list_value = self.lrange(key, 0, -1)
-            except:
+            except Exception:
                 current_list_value = []
 
 
@@ -500,7 +500,7 @@ class DatabaseIndex:
             current_hash_value = self.hgetall(key)
             try:
                 current_list_value = self.lrange(key, 0, -1)
-            except:
+            except Exception:
                 current_list_value = []
 
 
