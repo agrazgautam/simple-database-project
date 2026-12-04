@@ -573,3 +573,47 @@ def test_clear_empty_index(index):
     assert index.expirations == []
     assert index.hashes == []
     assert index.lists == []
+
+
+def test_lpop(index):
+
+
+    index.rpush("tasks", ["task1"])
+    index.rpush("tasks", ["task2"])
+
+    assert index.lpop("tasks") == "task1"
+    assert index.lrange("tasks", 0, -1) == ["task2"]
+
+
+def test_rpop(index):
+
+
+    index.rpush("tasks", ["task1"])
+    index.rpush("tasks", ["task2"])
+
+    assert index.rpop("tasks") == "task2"
+    assert index.lrange("tasks", 0, -1) == ["task1"]
+
+
+def test_lpop_last_element(index):
+
+
+    index.rpush("tasks", ["task1"])
+
+    assert index.lpop("tasks") == "task1"
+    assert index.lrange("tasks", 0, -1) == []
+
+
+def test_rpop_last_element(index):
+
+    index.rpush("tasks", ["task1"])
+
+    assert index.rpop("tasks") == "task1"
+    assert index.lrange("tasks", 0, -1) == []
+
+
+def test_pop_nonexistent_list(index):
+
+
+    assert index.lpop("missing") is None
+    assert index.rpop("missing") is None
