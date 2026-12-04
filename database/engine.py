@@ -3,11 +3,10 @@ engine.py
 """
 
 import copy
+import time
 
 from database.index import DatabaseIndex
 from database.storage import Storage
-
-import time
 
 
 # database Engine class

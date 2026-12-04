@@ -3,6 +3,7 @@ index.py
 '''
 import time
 
+
 # DatabaseIndex class
 class DatabaseIndex:
     """

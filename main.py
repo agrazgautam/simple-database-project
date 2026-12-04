@@ -4,6 +4,7 @@ from database.cli import CLI
 from database.commands import CommandHandler
 from database.engine import DatabaseEngine
 
+
 # main function
 def main():
     """Initialize and run the database application."""
