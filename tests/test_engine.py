@@ -1,6 +1,8 @@
 """test_engine.py"""
-import pytest
 import time
+
+import pytest
+
 from database.engine import DatabaseEngine
 
 
@@ -693,7 +695,6 @@ def test_incr_list_wrong_type(database):
 
 
 def test_incr_preserves_ttl_after_restart(tmp_path):
-    import time
 
     filename = str(tmp_path / "incr_ttl.db")
 

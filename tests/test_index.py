@@ -3,11 +3,12 @@ test_index.py
 tests for index.py
 '''
 
+import time
+
 import pytest
 
 from database.index import DatabaseIndex
 
-import time
 
 @pytest.fixture
 def index():

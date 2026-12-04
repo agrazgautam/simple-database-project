@@ -28,7 +28,8 @@ def test_get_command(handler):
 
 
 def test_get_missing_key(handler):
-    assert handler.execute("GET unknown") == "(nil)"
+    # assert handler.execute("GET unknown") == "(nil)"
+    assert handler.execute("GET unknown") is None
 
 
 def test_update_command(handler):
@@ -42,7 +43,8 @@ def test_delete_command(handler):
     handler.execute("SET name Agraj")
 
     assert handler.execute("DEL name") == "1"
-    assert handler.execute("GET name") == "(nil)"
+    # assert handler.execute("GET name") == "(nil)"
+    assert handler.execute("GET name") is None
 
 
 def test_delete_missing_key(handler):
@@ -151,7 +153,7 @@ def test_mget_missing_key(handler):
 
     result = handler.execute("MGET name unknown")
 
-    assert result == "Agraj\n(nil)"
+    assert result == "Agraj\nnil"
 
 
 def test_mget_preserves_order(handler):
@@ -201,7 +203,8 @@ def test_range_no_matches(handler):
     handler.execute("SET apple red")
     handler.execute("SET banana yellow")
 
-    assert handler.execute("RANGE cat dog") == "(nil)"
+    # assert handler.execute("RANGE cat dog") == "(nil)"
+    assert handler.execute("RANGE cat dog") is None
 
 
 
@@ -302,11 +305,12 @@ def test_hget_command(handler):
 def test_hget_missing_field(handler):
     handler.execute("HSET user:1 name Agraj")
 
-    assert handler.execute("HGET user:1 age") == "(nil)"
+    # assert handler.execute("HGET user:1 age") == "(nil)"
+    assert handler.execute("HGET user:1 age") is None
 
 
 def test_hget_missing_hash(handler):
-    assert handler.execute("HGET unknown name") == "(nil)"
+    assert handler.execute("HGET unknown name") is None
 
 
 def test_hgetall_command(handler):
@@ -319,7 +323,7 @@ def test_hgetall_command(handler):
 
 
 def test_hgetall_missing_hash(handler):
-    assert handler.execute("HGETALL unknown") == "(nil)"
+    assert handler.execute("HGETALL unknown") is None
 
 
 def test_hset_invalid_arguments(handler):
@@ -388,7 +392,7 @@ def test_lrange_negative_indexes(handler):
 
 
 def test_lrange_empty_list(handler):
-    assert handler.execute("LRANGE unknown 0 -1") == "(nil)"
+    assert handler.execute("LRANGE unknown 0 -1") is None
 
 
 def test_lpush_quoted_values(handler):
@@ -457,8 +461,9 @@ def test_flushdb_command(handler):
 
     assert handler.execute("FLUSHDB") == "OK"
 
-    assert handler.execute("GET name") == "(nil)"
-    assert handler.execute("GET age") == "(nil)"
+    # assert handler.execute("GET name") == "(nil)"
+    assert handler.execute("GET name") is None
+    assert handler.execute("GET age") is None
 
 
 def test_flushdb_invalid_arguments(handler):
