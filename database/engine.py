@@ -126,6 +126,20 @@ class DatabaseEngine:
 
             self.index.rpush(key, values)
 
+
+        elif operation == "LPOP":
+            if len(record) != 2:
+                raise ValueError("Invalid LPOP record.")
+
+            self.index.lpop(record[1])
+
+        elif operation == "RPOP":
+            if len(record) != 2:
+                raise ValueError("Invalid RPOP record.")
+
+            self.index.rpop(record[1])
+
+
         
         elif operation == "INCR":
             if len(record) != 2:
@@ -438,6 +452,58 @@ class DatabaseEngine:
         self.transaction_active = False
 
         return True
+
+
+    
+    
+    def lpop(self, key):
+        """Remove and return the first element of a list."""
+
+        if not self.index.exists(key):
+            return None
+
+        list_entry = None
+
+        for entry in self.index.lists:
+            if entry[0] == key:
+                list_entry = entry
+                break
+
+        if list_entry is None:
+            raise ValueError("WRONGTYPE: Key is not a list.")
+
+        if not list_entry[1]:
+            return None
+
+        self._persist(["LPOP", key])
+
+        return self.index.lpop(key)
+
+
+    def rpop(self, key):
+        """Remove and return the last element of a list."""
+
+        if not self.index.exists(key):
+            return None
+
+        list_entry = None
+
+        for entry in self.index.lists:
+            if entry[0] == key:
+                list_entry = entry
+                break
+
+        if list_entry is None:
+            raise ValueError("WRONGTYPE: Key is not a list.")
+
+        if not list_entry[1]:
+            return None
+
+        self._persist(["RPOP", key])
+
+        return self.index.rpop(key)
+
+
 
 
     def close(self):
