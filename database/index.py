@@ -393,6 +393,40 @@ class DatabaseIndex:
         return len(list_entry[1])
 
 
+    
+    def lpop(self, key):
+        """Remove and return the first element of a list."""
+
+        self._remove_if_expired(key)
+
+        for entry in self.lists:
+            if entry[0] == key:
+                value = entry[1].pop(0)
+
+                
+
+                return value
+
+        return None
+
+
+    def rpop(self, key):
+        """Remove and return the last element of a list."""
+
+        self._remove_if_expired(key)
+
+        for entry in self.lists:
+            if entry[0] == key:
+                value = entry[1].pop()
+
+                
+
+                return value
+
+        return None
+
+
+
 
     def lrange(self, key, start, stop):
         """Return a range of list elements using inclusive indexes."""
