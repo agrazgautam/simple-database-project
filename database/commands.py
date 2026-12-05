@@ -115,6 +115,13 @@ class CommandHandler:
         elif operation == "RPUSH":
             return self._rpush(arguments)
 
+        elif operation == "LPOP":
+            return self._lpop(arguments)
+
+        elif operation == "RPOP":
+            return self._rpop(arguments)
+        
+
         elif operation == "LRANGE":
             return self._lrange(arguments)
 
@@ -449,4 +456,44 @@ class CommandHandler:
             return f"ERROR: {error}"
 
         return "OK"
+
+
+    
+    def _lpop(self, arguments):
+        """Remove and return the first element of a list."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: LPOP key"
+
+        key = arguments[0]
+
+        try:
+            result = self.engine.lpop(key)
+        except ValueError as error:
+            return f"ERROR: {error}"
+
+        if result is None:
+            return None
+
+        return result
+
+
+    def _rpop(self, arguments):
+        """Remove and return the last element of a list."""
+
+        if len(arguments) != 1:
+            return "ERROR: Usage: RPOP key"
+
+        key = arguments[0]
+
+        try:
+            result = self.engine.rpop(key)
+        except ValueError as error:
+            return f"ERROR: {error}"
+
+        if result is None:
+            return None
+
+        return result
+
 
