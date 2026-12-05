@@ -929,3 +929,77 @@ def test_abort_without_transaction_rejected(database):
         assert False, "Expected ValueError."
     except ValueError:
         pass
+
+
+
+def test_lpop(database):
+    database.rpush("tasks", ["task1", "task2", "task3"])
+
+    assert database.lpop("tasks") == "task1"
+    assert database.lrange("tasks", 0, -1) == ["task2", "task3"]
+
+
+def test_rpop(database):
+    database.rpush("tasks", ["task1", "task2", "task3"])
+
+    assert database.rpop("tasks") == "task3"
+    assert database.lrange("tasks", 0, -1) == ["task1", "task2"]
+
+
+def test_lpop_nonexistent_list(database):
+    assert database.lpop("missing") is None
+
+
+def test_rpop_nonexistent_list(database):
+    assert database.rpop("missing") is None
+
+
+def test_lpop_last_element(database):
+    database.rpush("tasks", ["task1"])
+
+    assert database.lpop("tasks") == "task1"
+    assert database.lpop("tasks") is None
+
+
+def test_rpop_last_element(database):
+    database.rpush("tasks", ["task1"])
+
+    assert database.rpop("tasks") == "task1"
+    assert database.rpop("tasks") is None
+
+
+
+def test_lpop_wrong_type(database):
+    database.set("name", "Agraj")
+
+    with pytest.raises(ValueError, match="WRONGTYPE"):
+        database.lpop("name")
+
+
+def test_rpop_wrong_type(database):
+    database.set("name", "Agraj")
+
+    with pytest.raises(ValueError, match="WRONGTYPE"):
+        database.rpop("name")
+
+
+def test_lpop_transaction_abort(database):
+    database.rpush("tasks", ["task1", "task2"])
+
+    database.begin()
+    assert database.lpop("tasks") == "task1"
+
+    database.abort()
+
+    assert database.lrange("tasks", 0, -1) == ["task1", "task2"]
+
+
+def test_rpop_transaction_abort(database):
+    database.rpush("tasks", ["task1", "task2"])
+
+    database.begin()
+    assert database.rpop("tasks") == "task2"
+
+    database.abort()
+
+    assert database.lrange("tasks", 0, -1) == ["task1", "task2"]
