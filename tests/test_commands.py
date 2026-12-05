@@ -177,7 +177,7 @@ def test_range_command(handler):
     handler.execute("SET cherry red")
 
     assert handler.execute("RANGE apple cherry") == (
-        "apple\nbanana\ncherry"
+        "apple\nbanana\ncherry\nEND"
     )
 
 
@@ -187,7 +187,7 @@ def test_range_open_start(handler):
     handler.execute("SET banana yellow")
     handler.execute("SET cherry red")
 
-    assert handler.execute('RANGE "" banana') == "apple\nbanana"
+    assert handler.execute('RANGE "" banana') == "apple\nbanana\nEND"
 
 
 
@@ -196,7 +196,7 @@ def test_range_open_end(handler):
     handler.execute("SET banana yellow")
     handler.execute("SET cherry red")
 
-    assert handler.execute('RANGE banana ""') == "banana\ncherry"
+    assert handler.execute('RANGE banana ""') == "banana\ncherry\nEND"
 
 
 def test_range_no_matches(handler):
@@ -204,7 +204,7 @@ def test_range_no_matches(handler):
     handler.execute("SET banana yellow")
 
     # assert handler.execute("RANGE cat dog") == "(nil)"
-    assert handler.execute("RANGE cat dog") is None
+    assert handler.execute("RANGE cat dog") == 'END'
 
 
 
@@ -543,3 +543,58 @@ def test_transaction_commands_reject_arguments(handler):
     assert handler.execute("BEGIN extra") == "ERROR: Usage: BEGIN"
     assert handler.execute("COMMIT extra") == "ERROR: Usage: COMMIT"
     assert handler.execute("ABORT extra") == "ERROR: Usage: ABORT"
+
+
+
+def test_lpop_command(handler):
+    handler.execute("RPUSH tasks task1 task2 task3")
+
+    assert handler.execute("LPOP tasks") == "task1"
+    assert handler.execute("LRANGE tasks 0 -1") == ("task2\ntask3")
+
+
+def test_rpop_command(handler):
+    handler.execute("RPUSH tasks task1 task2 task3")
+
+    assert handler.execute("RPOP tasks") == "task3"
+    assert handler.execute("LRANGE tasks 0 -1") == ("task1\ntask2")
+
+
+def test_lpop_missing_list(handler):
+    assert handler.execute("LPOP missing") is None
+
+
+def test_rpop_missing_list(handler):
+    assert handler.execute("RPOP missing") is None
+
+
+def test_lpop_invalid_arguments(handler):
+    assert (
+        handler.execute("LPOP")
+        == "ERROR: Usage: LPOP key"
+    )
+
+
+def test_rpop_invalid_arguments(handler):
+    assert (
+        handler.execute("RPOP")
+        == "ERROR: Usage: RPOP key"
+    )
+
+
+def test_lpop_wrong_type(handler):
+    handler.execute("SET name Agraj")
+
+    assert (
+        handler.execute("LPOP name")
+        == "ERROR: WRONGTYPE: Key is not a list."
+    )
+
+
+def test_rpop_wrong_type(handler):
+    handler.execute("SET name Agraj")
+
+    assert (
+        handler.execute("RPOP name")
+        == "ERROR: WRONGTYPE: Key is not a list."
+    )
