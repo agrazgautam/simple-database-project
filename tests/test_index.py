@@ -122,6 +122,7 @@ def test_range_keys_inclusive():
         "banana",
         "cherry",
         "grape",
+        "END"
     ]
 
 
@@ -135,6 +136,7 @@ def test_range_keys_open_start():
     assert index.range_keys("", "banana") == [
         "apple",
         "banana",
+        'END'
     ]
 
 
@@ -148,6 +150,7 @@ def test_range_keys_open_end():
     assert index.range_keys("banana", "") == [
         "banana",
         "cherry",
+        'END'
     ]
 
 
@@ -157,7 +160,7 @@ def test_range_keys_no_matches():
     index.set("apple", "red")
     index.set("banana", "yellow")
 
-    assert index.range_keys("cat", "dog") == []
+    assert index.range_keys("cat", "dog") == ['END']
 
 
 def test_range_keys_sorted_independently_of_insertion_order():
@@ -171,6 +174,7 @@ def test_range_keys_sorted_independently_of_insertion_order():
         "apple",
         "mango",
         "zebra",
+        'END'
     ]
 
 

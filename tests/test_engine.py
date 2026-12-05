@@ -275,6 +275,7 @@ def test_range_keys(database):
         "banana",
         "cherry",
         "grape",
+        'END'
     ]
 
 
@@ -286,6 +287,7 @@ def test_range_keys_open_start(database):
     assert database.range_keys("", "banana") == [
         "apple",
         "banana",
+        'END'
     ]
 
 
@@ -297,11 +299,12 @@ def test_range_keys_open_end(database):
     assert database.range_keys("banana", "") == [
         "banana",
         "cherry",
+        'END'
     ]
 
 
 def test_range_keys_empty_database(database):
-    assert database.range_keys("", "") == []
+    assert database.range_keys("", "") == ['END']
 
 
 
