@@ -198,6 +198,7 @@ class DatabaseIndex:
             matching_keys.append(key)
 
         matching_keys.sort()
+        matching_keys.append('END')
 
         return matching_keys
 
