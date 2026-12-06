@@ -523,4 +523,4 @@ Potential extensions include:
 
 ## License
 
-MIT License
+[MIT License](LICENSE)
