@@ -1,7 +1,7 @@
-'''
+"""
 test_index.py
 tests for index.py
-'''
+"""
 
 import time
 
@@ -25,9 +25,8 @@ def test_set_and_get(index):
     assert index.get("name") == "Agraj"
 
 
-
 def test_set_multiple_keys(index):
-    '''test multiple keys and values'''
+    """test multiple keys and values"""
 
     index.set("name", "Agraj")
     index.set("city", "Denton")
@@ -66,13 +65,11 @@ def test_delete_missing_key(index):
     assert result is False
 
 
-
 def test_exists(index):
     index.set("name", "Agraj")
 
     assert index.exists("name") is True
     assert index.exists("unknown") is False
-
 
 
 def test_items(index):
@@ -81,10 +78,7 @@ def test_items(index):
 
     result = index.items()
 
-    assert result == [
-        ("name", "Agraj"),
-        ("city", "Denton")
-    ]
+    assert result == [("name", "Agraj"), ("city", "Denton")]
 
 
 def test_items_does_not_modify_index(index):
@@ -96,9 +90,8 @@ def test_items_does_not_modify_index(index):
     assert index.get("name") == "Agraj"
 
 
-
 def test_delete_does_not_affect_other_entries(index):
-    '''test delete'''
+    """test delete"""
     index.set("name", "Agraj")
     index.set("city", "Denton")
     index.set("age", "22")
@@ -118,12 +111,7 @@ def test_range_keys_inclusive():
     index.set("cherry", "red")
     index.set("banana", "yellow")
 
-    assert index.range_keys("banana", "grape") == [
-        "banana",
-        "cherry",
-        "grape",
-        "END"
-    ]
+    assert index.range_keys("banana", "grape") == ["banana", "cherry", "grape", "END"]
 
 
 def test_range_keys_open_start():
@@ -133,11 +121,7 @@ def test_range_keys_open_start():
     index.set("banana", "yellow")
     index.set("cherry", "red")
 
-    assert index.range_keys("", "banana") == [
-        "apple",
-        "banana",
-        'END'
-    ]
+    assert index.range_keys("", "banana") == ["apple", "banana", "END"]
 
 
 def test_range_keys_open_end():
@@ -147,11 +131,7 @@ def test_range_keys_open_end():
     index.set("banana", "yellow")
     index.set("cherry", "red")
 
-    assert index.range_keys("banana", "") == [
-        "banana",
-        "cherry",
-        'END'
-    ]
+    assert index.range_keys("banana", "") == ["banana", "cherry", "END"]
 
 
 def test_range_keys_no_matches():
@@ -160,7 +140,7 @@ def test_range_keys_no_matches():
     index.set("apple", "red")
     index.set("banana", "yellow")
 
-    assert index.range_keys("cat", "dog") == ['END']
+    assert index.range_keys("cat", "dog") == ["END"]
 
 
 def test_range_keys_sorted_independently_of_insertion_order():
@@ -170,13 +150,7 @@ def test_range_keys_sorted_independently_of_insertion_order():
     index.set("apple", "2")
     index.set("mango", "3")
 
-    assert index.range_keys("", "") == [
-        "apple",
-        "mango",
-        "zebra",
-        'END'
-    ]
-
+    assert index.range_keys("", "") == ["apple", "mango", "zebra", "END"]
 
 
 def test_set_expiration(index):
@@ -185,7 +159,6 @@ def test_set_expiration(index):
     expiration = time.time() + 60
 
     assert index.set_expiration("name", expiration) is True
-
 
 
 def test_set_expiration_missing_key(index):
@@ -220,7 +193,6 @@ def test_expired_key_is_removed(index):
     assert index.ttl("name") == -2
 
 
-
 def test_overwriting_key_clears_expiration(index):
     index.set("name", "Agraj")
     index.set_expiration("name", time.time() + 60)
@@ -240,11 +212,9 @@ def test_delete_clears_expiration(index):
     assert index.expirations == []
 
 
-
 def test_hset_new_hash(index):
     assert index.hset("user:1", "name", "Agraj") == 1
     assert index.exists("user:1") is True
-
 
 
 def test_hset_new_field(index):
@@ -286,7 +256,6 @@ def test_hgetall(index):
     ]
 
 
-
 def test_hgetall_missing_hash(index):
     assert index.hgetall("missing") == []
 
@@ -300,14 +269,12 @@ def test_set_clears_existing_hash(index):
     assert index.get("user:1") == "regular value"
 
 
-
 def test_delete_clears_hash(index):
     index.hset("user:1", "name", "Agraj")
 
     assert index.delete("user:1") is True
     assert index.hgetall("user:1") == []
     assert index.exists("user:1") is False
-
 
 
 def test_lpush(index):
@@ -327,9 +294,7 @@ def test_lpush_existing_list(index):
 
     assert index.lpush("colors", ["green"]) == 3
 
-    assert index.lrange("colors", 0, -1) == [
-        "green", "red", "blue"
-    ]
+    assert index.lrange("colors", 0, -1) == ["green", "red", "blue"]
 
 
 def test_rpush_existing_list(index):
@@ -337,17 +302,13 @@ def test_rpush_existing_list(index):
 
     assert index.rpush("colors", ["green"]) == 3
 
-    assert index.lrange("colors", 0, -1) == [
-        "red", "blue", "green"
-    ]
+    assert index.lrange("colors", 0, -1) == ["red", "blue", "green"]
 
 
 def test_lpush_multiple_values(index):
     index.lpush("colors", ["red", "blue", "green"])
 
-    assert index.lrange("colors", 0, -1) == [
-        "green", "blue", "red"
-    ]
+    assert index.lrange("colors", 0, -1) == ["green", "blue", "red"]
 
 
 def test_lrange_inclusive_indexes(index):
@@ -401,7 +362,6 @@ def test_delete_removes_list(index):
 
     assert index.delete("colors") is True
     assert index.lrange("colors", 0, -1) == []
-
 
 
 def test_incr_existing_value(index):
@@ -470,7 +430,6 @@ def test_decr_non_integer(index):
         index.decr("name")
 
 
-
 def test_incr_preserves_expiration(index):
     import time
 
@@ -529,7 +488,6 @@ def test_incr_rejects_list(index):
         index.incr("tasks")
 
 
-
 def test_clear_removes_all_entries(index):
     index.set("name", "Agraj")
     index.set("age", "22")
@@ -581,7 +539,6 @@ def test_clear_empty_index(index):
 
 def test_lpop(index):
 
-
     index.rpush("tasks", ["task1"])
     index.rpush("tasks", ["task2"])
 
@@ -591,7 +548,6 @@ def test_lpop(index):
 
 def test_rpop(index):
 
-
     index.rpush("tasks", ["task1"])
     index.rpush("tasks", ["task2"])
 
@@ -600,7 +556,6 @@ def test_rpop(index):
 
 
 def test_lpop_last_element(index):
-
 
     index.rpush("tasks", ["task1"])
 
@@ -617,7 +572,6 @@ def test_rpop_last_element(index):
 
 
 def test_pop_nonexistent_list(index):
-
 
     assert index.lpop("missing") is None
     assert index.rpop("missing") is None

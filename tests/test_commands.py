@@ -1,5 +1,5 @@
-
 """test_commands.py"""
+
 import pytest
 
 from database.commands import CommandHandler
@@ -18,7 +18,6 @@ def handler(tmp_path):
 
 def test_set_command(handler):
     assert handler.execute("SET name Agraj") == "OK"
-
 
 
 def test_get_command(handler):
@@ -51,7 +50,6 @@ def test_delete_missing_key(handler):
     assert handler.execute("DEL unknown") == "0"
 
 
-
 def test_exists_command(handler):
     handler.execute("SET name Agraj")
 
@@ -70,11 +68,9 @@ def test_set_value_with_spaces(handler):
     assert handler.execute("GET description") == "Hello World From Python"
 
 
-
 def test_empty_command(handler):
     assert handler.execute("") is None
     assert handler.execute("   ") is None
-
 
 
 def test_invalid_set(handler):
@@ -93,27 +89,20 @@ def test_invalid_exists(handler):
     assert handler.execute("EXISTS") == "ERROR: Usage: EXISTS <key>"
 
 
-
 def test_unknown_command(handler):
-    assert handler.execute("UNKNOWN something").startswith(
-        "ERROR: Unknown command"
-    )
+    assert handler.execute("UNKNOWN something").startswith("ERROR: Unknown command")
 
 
 def test_exit_command(handler):
     assert handler.execute("EXIT") == "EXIT"
 
 
-
 def test_invalid_exit(handler):
     assert handler.execute("EXIT something") == "ERROR: EXIT takes no arguments."
 
 
-
 def test_mset_command(handler):
-    result = handler.execute(
-        "MSET name Agraj city Denton age 22"
-    )
+    result = handler.execute("MSET name Agraj city Denton age 22")
 
     assert result == "OK"
     assert handler.execute("GET name") == "Agraj"
@@ -170,16 +159,12 @@ def test_mget_no_arguments(handler):
     assert result.startswith("ERROR:")
 
 
-
 def test_range_command(handler):
     handler.execute("SET apple red")
     handler.execute("SET banana yellow")
     handler.execute("SET cherry red")
 
-    assert handler.execute("RANGE apple cherry") == (
-        "apple\nbanana\ncherry\nEND"
-    )
-
+    assert handler.execute("RANGE apple cherry") == ("apple\nbanana\ncherry\nEND")
 
 
 def test_range_open_start(handler):
@@ -188,7 +173,6 @@ def test_range_open_start(handler):
     handler.execute("SET cherry red")
 
     assert handler.execute('RANGE "" banana') == "apple\nbanana\nEND"
-
 
 
 def test_range_open_end(handler):
@@ -204,14 +188,11 @@ def test_range_no_matches(handler):
     handler.execute("SET banana yellow")
 
     # assert handler.execute("RANGE cat dog") == "(nil)"
-    assert handler.execute("RANGE cat dog") == 'END'
-
+    assert handler.execute("RANGE cat dog") == "END"
 
 
 def test_range_invalid_arguments(handler):
-    assert handler.execute("RANGE apple") == (
-        'ERROR: Usage: RANGE "<start>" "<end>"'
-    )
+    assert handler.execute("RANGE apple") == ('ERROR: Usage: RANGE "<start>" "<end>"')
 
 
 def test_expire_existing_key(handler):
@@ -220,10 +201,8 @@ def test_expire_existing_key(handler):
     assert handler.execute("EXPIRE name 60") == "1"
 
 
-
 def test_expire_missing_key(handler):
     assert handler.execute("EXPIRE missing 60") == "0"
-
 
 
 def test_expire_invalid_duration(handler):
@@ -232,7 +211,6 @@ def test_expire_invalid_duration(handler):
     assert handler.execute("EXPIRE name abc") == (
         "ERROR: Expiration time must be a positive integer."
     )
-
 
 
 def test_expire_zero_duration(handler):
@@ -251,12 +229,8 @@ def test_expire_negative_duration(handler):
     )
 
 
-
 def test_expire_invalid_arguments(handler):
-    assert handler.execute("EXPIRE name") == (
-        "ERROR: Usage: EXPIRE <key> <seconds>"
-    )
-
+    assert handler.execute("EXPIRE name") == ("ERROR: Usage: EXPIRE <key> <seconds>")
 
 
 def test_ttl_without_expiration(handler):
@@ -278,11 +252,8 @@ def test_ttl_with_expiration(handler):
     assert 0 <= ttl <= 60
 
 
-
 def test_ttl_invalid_arguments(handler):
-    assert handler.execute("TTL") == (
-        "ERROR: Usage: TTL <key>"
-    )
+    assert handler.execute("TTL") == ("ERROR: Usage: TTL <key>")
 
 
 def test_hset_command(handler):
@@ -341,8 +312,6 @@ def test_hgetall_invalid_arguments(handler):
         handler.execute("HGETALL")
 
 
-
-
 def test_lpush_command(handler):
     assert handler.execute("LPUSH colors red blue") == "2"
 
@@ -360,9 +329,7 @@ def test_lpush_existing_list(handler):
 
     assert handler.execute("LPUSH colors green") == "3"
 
-    assert handler.execute("LRANGE colors 0 -1") == (
-        "green\nred\nblue"
-    )
+    assert handler.execute("LRANGE colors 0 -1") == ("green\nred\nblue")
 
 
 def test_rpush_existing_list(handler):
@@ -370,25 +337,19 @@ def test_rpush_existing_list(handler):
 
     assert handler.execute("RPUSH colors green") == "3"
 
-    assert handler.execute("LRANGE colors 0 -1") == (
-        "red\nblue\ngreen"
-    )
+    assert handler.execute("LRANGE colors 0 -1") == ("red\nblue\ngreen")
 
 
 def test_lrange_specific_range(handler):
     handler.execute("RPUSH numbers one two three four")
 
-    assert handler.execute("LRANGE numbers 1 2") == (
-        "two\nthree"
-    )
+    assert handler.execute("LRANGE numbers 1 2") == ("two\nthree")
 
 
 def test_lrange_negative_indexes(handler):
     handler.execute("RPUSH numbers one two three four")
 
-    assert handler.execute("LRANGE numbers -2 -1") == (
-        "three\nfour"
-    )
+    assert handler.execute("LRANGE numbers -2 -1") == ("three\nfour")
 
 
 def test_lrange_empty_list(handler):
@@ -398,9 +359,7 @@ def test_lrange_empty_list(handler):
 def test_lpush_quoted_values(handler):
     handler.execute('LPUSH messages "Hello there" "How are you?"')
 
-    assert handler.execute("LRANGE messages 0 -1") == (
-        "How are you?\nHello there"
-    )
+    assert handler.execute("LRANGE messages 0 -1") == ("How are you?\nHello there")
 
 
 def test_lpush_invalid_arguments(handler):
@@ -421,7 +380,6 @@ def test_lrange_invalid_arguments(handler):
 def test_lrange_invalid_indexes(handler):
     with pytest.raises(ValueError):
         handler.execute("LRANGE colors abc xyz")
-
 
 
 def test_incr_command(handler):
@@ -454,7 +412,6 @@ def test_decr_invalid_arguments(handler):
     assert handler.execute("DECR") == "ERROR: Usage: DECR <key>"
 
 
-
 def test_flushdb_command(handler):
     handler.execute("SET name Agraj")
     handler.execute("SET age 22")
@@ -468,8 +425,7 @@ def test_flushdb_command(handler):
 
 def test_flushdb_invalid_arguments(handler):
     assert (
-        handler.execute("FLUSHDB extra")
-        == "ERROR: FLUSHDB does not accept arguments"
+        handler.execute("FLUSHDB extra") == "ERROR: FLUSHDB does not accept arguments"
     )
 
 
@@ -526,11 +482,11 @@ def test_nested_begin_command(handler):
 
     handler.execute("ABORT")
 
+
 def test_commit_without_begin_command(handler):
     result = handler.execute("COMMIT")
 
     assert result.startswith("ERROR:")
-
 
 
 def test_abort_without_begin_command(handler):
@@ -543,7 +499,6 @@ def test_transaction_commands_reject_arguments(handler):
     assert handler.execute("BEGIN extra") == "ERROR: Usage: BEGIN"
     assert handler.execute("COMMIT extra") == "ERROR: Usage: COMMIT"
     assert handler.execute("ABORT extra") == "ERROR: Usage: ABORT"
-
 
 
 def test_lpop_command(handler):
@@ -569,32 +524,20 @@ def test_rpop_missing_list(handler):
 
 
 def test_lpop_invalid_arguments(handler):
-    assert (
-        handler.execute("LPOP")
-        == "ERROR: Usage: LPOP key"
-    )
+    assert handler.execute("LPOP") == "ERROR: Usage: LPOP key"
 
 
 def test_rpop_invalid_arguments(handler):
-    assert (
-        handler.execute("RPOP")
-        == "ERROR: Usage: RPOP key"
-    )
+    assert handler.execute("RPOP") == "ERROR: Usage: RPOP key"
 
 
 def test_lpop_wrong_type(handler):
     handler.execute("SET name Agraj")
 
-    assert (
-        handler.execute("LPOP name")
-        == "ERROR: WRONGTYPE: Key is not a list."
-    )
+    assert handler.execute("LPOP name") == "ERROR: WRONGTYPE: Key is not a list."
 
 
 def test_rpop_wrong_type(handler):
     handler.execute("SET name Agraj")
 
-    assert (
-        handler.execute("RPOP name")
-        == "ERROR: WRONGTYPE: Key is not a list."
-    )
+    assert handler.execute("RPOP name") == "ERROR: WRONGTYPE: Key is not a list."

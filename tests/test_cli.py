@@ -1,4 +1,3 @@
-
 """test_cli.py"""
 
 from database.cli import CLI
@@ -29,27 +28,16 @@ def test_cli_execution(monkeypatch, capsys):
     handler = MockCommandHandler()
     cli = CLI(handler)
 
-    commands = iter([
-        "SET name Agraj",
-        "GET name",
-        "EXIT"
-    ])
+    commands = iter(["SET name Agraj", "GET name", "EXIT"])
 
-    monkeypatch.setattr(
-        "builtins.input",
-        lambda: next(commands)
-    )
+    monkeypatch.setattr("builtins.input", lambda: next(commands))
 
     cli.run()
 
     captured = capsys.readouterr()
 
     assert captured.out == "OK\nAgraj\n"
-    assert handler.commands == [
-        "SET name Agraj",
-        "GET name",
-        "EXIT"
-    ]
+    assert handler.commands == ["SET name Agraj", "GET name", "EXIT"]
 
 
 def test_cli_handles_eof(monkeypatch, capsys):
@@ -69,21 +57,13 @@ def test_cli_handles_eof(monkeypatch, capsys):
     assert handler.commands == []
 
 
-
-
 def test_cli_ignores_empty_command(monkeypatch, capsys):
     handler = MockCommandHandler()
     cli = CLI(handler)
 
-    commands = iter([
-        "",
-        "EXIT"
-    ])
+    commands = iter(["", "EXIT"])
 
-    monkeypatch.setattr(
-        "builtins.input",
-        lambda: next(commands)
-    )
+    monkeypatch.setattr("builtins.input", lambda: next(commands))
 
     cli.run()
 

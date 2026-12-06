@@ -1,6 +1,7 @@
-'''
+"""
 index.py
-'''
+"""
+
 import time
 
 
@@ -13,7 +14,7 @@ class DatabaseIndex:
     """
 
     def __init__(self):
-        '''Initialize'''
+        """Initialize"""
         # add entries
         self.entries = []
 
@@ -26,7 +27,6 @@ class DatabaseIndex:
         # add list storage
         self.lists = []
 
-
     def clear(self):
         """Remove all keys and associated data from the index."""
 
@@ -34,8 +34,6 @@ class DatabaseIndex:
         self.expirations.clear()
         self.hashes.clear()
         self.lists.clear()
-
-
 
     def _clear_expiration(self, key):
         """Remove expiration metadata for a key."""
@@ -45,7 +43,6 @@ class DatabaseIndex:
                 self.expirations.remove(expiration)
                 return
 
-
     def _clear_hash(self, key):
         """Remove hash data associated with a key."""
 
@@ -54,7 +51,6 @@ class DatabaseIndex:
                 self.hashes.remove(hash_entry)
                 return
 
-
     def _clear_list(self, key):
         """Remove list data associated with a key."""
 
@@ -62,7 +58,6 @@ class DatabaseIndex:
             if entry[0] == key:
                 self.lists.remove(entry)
                 return
-
 
     def _remove_if_expired(self, key):
         """Remove a key if its expiration timestamp has passed."""
@@ -76,7 +71,6 @@ class DatabaseIndex:
 
         return False
 
-
     def _delete_expired(self, key):
         """Delete method for removing expired keys"""
 
@@ -88,15 +82,11 @@ class DatabaseIndex:
         self._clear_hash(key)
         self._clear_list(key)
 
-  
-
-
     def _purge_expired(self):
         """Remove all expired keys."""
         for expiration in self.expirations[:]:
             if expiration[1] <= time.time():
                 self.delete(expiration[0])
-
 
     def set(self, key, value):
         """Insert a new key or update an existing key."""
@@ -119,7 +109,6 @@ class DatabaseIndex:
                 return
 
         self.entries.append([key, value])
-
 
     def get(self, key):
         """Retrieve a value by key. Return None if missing."""
@@ -146,8 +135,6 @@ class DatabaseIndex:
                 self._clear_list(key)
                 return True
 
-
-
         self._clear_expiration(key)
         self._clear_hash(key)
         self._clear_list(key)
@@ -164,7 +151,6 @@ class DatabaseIndex:
                 return True
 
         return False
-    
 
     def items(self):
         """Return a copy of all key-value entries."""
@@ -172,8 +158,6 @@ class DatabaseIndex:
         self._purge_expired()
 
         return [(entry[0], entry[1]) for entry in self.entries]
-
-    
 
     def range_keys(self, start, end):
         """
@@ -198,10 +182,9 @@ class DatabaseIndex:
             matching_keys.append(key)
 
         matching_keys.sort()
-        matching_keys.append('END')
+        matching_keys.append("END")
 
         return matching_keys
-
 
     def set_expiration(self, key, expiration_timestamp):
         """Set an absolute expiration timestamp for an existing key."""
@@ -218,7 +201,6 @@ class DatabaseIndex:
         self.expirations.append([key, expiration_timestamp])
         return True
 
-
     def restore_expiration(self, key, expiration_timestamp):
         """Restore expiration metadata during database recovery."""
 
@@ -233,7 +215,6 @@ class DatabaseIndex:
         self.expirations.append([key, expiration_timestamp])
         return True
 
-
     def exists_without_expiration_check(self, key):
         """Check whether a key exists without triggering expiration."""
 
@@ -242,7 +223,6 @@ class DatabaseIndex:
                 return True
 
         return False
-    
 
     def ttl(self, key):
         """
@@ -258,7 +238,6 @@ class DatabaseIndex:
             return -2
 
         for expiration in self.expirations:
-
             if expiration[0] == key:
                 remaining = expiration[1] - time.time()
 
@@ -269,7 +248,6 @@ class DatabaseIndex:
                 return int(remaining)
 
         return -1
-
 
     def hset(self, key, field, value):
         """
@@ -287,7 +265,6 @@ class DatabaseIndex:
                 hash_entry = entry
                 break
 
-
         # Create a new hash if the key does not exist.
         if hash_entry is None:
             if self.exists_without_expiration_check(key):
@@ -297,18 +274,15 @@ class DatabaseIndex:
             hash_entry = [key, []]
             self.hashes.append(hash_entry)
 
-
         # Update an existing field.
         for field_entry in hash_entry[1]:
             if field_entry[0] == field:
                 field_entry[1] = value
                 return 0
 
-
         # Insert a new field.
         hash_entry[1].append([field, value])
         return 1
-    
 
     def hget(self, key, field):
         """Retrieve one field from a hash."""
@@ -322,7 +296,6 @@ class DatabaseIndex:
                         return field_entry[1]
 
         return None
-    
 
     def hgetall(self, key):
         """Return all field-value pairs in a hash."""
@@ -332,13 +305,10 @@ class DatabaseIndex:
         for hash_entry in self.hashes:
             if hash_entry[0] == key:
                 return [
-                    [field_entry[0], field_entry[1]]
-                    for field_entry in hash_entry[1]
+                    [field_entry[0], field_entry[1]] for field_entry in hash_entry[1]
                 ]
 
         return []
-
-
 
     def lpush(self, key, values):
         """Insert one or more values at the beginning of a list."""
@@ -365,9 +335,6 @@ class DatabaseIndex:
 
         return len(list_entry[1])
 
-
-
-
     def rpush(self, key, values):
         """Insert one or more values at the end of a list."""
 
@@ -393,8 +360,6 @@ class DatabaseIndex:
 
         return len(list_entry[1])
 
-
-    
     def lpop(self, key):
         """Remove and return the first element of a list."""
 
@@ -404,12 +369,9 @@ class DatabaseIndex:
             if entry[0] == key:
                 value = entry[1].pop(0)
 
-                
-
                 return value
 
         return None
-
 
     def rpop(self, key):
         """Remove and return the last element of a list."""
@@ -420,14 +382,9 @@ class DatabaseIndex:
             if entry[0] == key:
                 value = entry[1].pop()
 
-                
-
                 return value
 
         return None
-
-
-
 
     def lrange(self, key, start, stop):
         """Return a range of list elements using inclusive indexes."""
@@ -457,7 +414,6 @@ class DatabaseIndex:
         if stop < 0:
             stop = length + stop
 
-
         # Keep indexes within valid bounds.
         start = max(start, 0)
         stop = min(stop, length - 1)
@@ -465,9 +421,7 @@ class DatabaseIndex:
         if start > stop or start >= length:
             return []
 
-        return values[start:stop + 1]
-        
-
+        return values[start : stop + 1]
 
     def incr(self, key):
         """Increment a numeric value by one."""
@@ -485,13 +439,11 @@ class DatabaseIndex:
             except Exception:
                 current_list_value = []
 
-
         if current_list_value != []:
             raise ValueError("Value is a list")
 
         if current_hash_value != []:
             raise ValueError("Value is a hash")
-        
 
         if current_value is None:
             if self.exists_without_expiration_check(key):
@@ -501,11 +453,10 @@ class DatabaseIndex:
             self.entries.append([key, str(new_value)])
 
             return new_value
-        
 
         try:
             numeric_value = int(current_value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise ValueError("Value is not an integer.")
 
         new_value = numeric_value + 1
@@ -518,9 +469,6 @@ class DatabaseIndex:
                 return new_value
 
         return new_value
-
-
-
 
     def decr(self, key):
         """Decrement a numeric value by one."""
@@ -537,7 +485,6 @@ class DatabaseIndex:
                 current_list_value = self.lrange(key, 0, -1)
             except Exception:
                 current_list_value = []
-
 
         if current_list_value != []:
             raise ValueError("Value is a list")
@@ -556,7 +503,7 @@ class DatabaseIndex:
 
         try:
             numeric_value = int(current_value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             raise ValueError("Value is not an integer.")
 
         new_value = numeric_value - 1

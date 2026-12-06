@@ -28,8 +28,6 @@ class DatabaseEngine:
         # Recover the database state from the operation log.
         self._recover()
 
-
-
     def _persist(self, record):
         """Persist a record or buffer it during a transaction."""
 
@@ -37,7 +35,6 @@ class DatabaseEngine:
             self.transaction_records.append(record)
         else:
             self.storage.append(record)
-
 
     def _persist_batch(self, records):
         """Persist multiple records or buffer them during a transaction."""
@@ -47,8 +44,6 @@ class DatabaseEngine:
         else:
             self.storage.append_batch(records)
 
-
-
     def _recover(self):
         """Rebuild the index by replaying stored records."""
 
@@ -56,8 +51,6 @@ class DatabaseEngine:
 
         for record in records:
             self._apply_record(record)
-
-
 
     def _apply_record(self, record):
         """Apply a stored operation to the in-memory index."""
@@ -79,7 +72,6 @@ class DatabaseEngine:
 
             self.index.delete(record[1])
 
-
         elif operation == "EXPIRE":
             if len(record) != 3:
                 raise ValueError("Invalid EXPIRE record.")
@@ -87,14 +79,12 @@ class DatabaseEngine:
             key = record[1]
             expiration_timestamp = record[2]
 
-            if (
-                isinstance(expiration_timestamp, bool)
-                or not isinstance(expiration_timestamp, (int, float))
+            if isinstance(expiration_timestamp, bool) or not isinstance(
+                expiration_timestamp, (int, float)
             ):
                 raise ValueError("Invalid expiration timestamp.")
 
             self.index.restore_expiration(key, expiration_timestamp)
-
 
         elif operation == "HSET":
             if len(record) != 4:
@@ -106,7 +96,6 @@ class DatabaseEngine:
 
             self.index.hset(key, field, value)
 
-
         elif operation == "LPUSH":
             if len(record) != 3:
                 raise ValueError("Invalid LPUSH record.")
@@ -116,7 +105,6 @@ class DatabaseEngine:
 
             self.index.lpush(key, values)
 
-
         elif operation == "RPUSH":
             if len(record) != 3:
                 raise ValueError("Invalid RPUSH record.")
@@ -125,7 +113,6 @@ class DatabaseEngine:
             values = record[2]
 
             self.index.rpush(key, values)
-
 
         elif operation == "LPOP":
             if len(record) != 2:
@@ -139,14 +126,11 @@ class DatabaseEngine:
 
             self.index.rpop(record[1])
 
-
-        
         elif operation == "INCR":
             if len(record) != 2:
                 raise ValueError("Invalid INCR record.")
 
             self.index.incr(record[1])
-
 
         elif operation == "DECR":
             if len(record) != 2:
@@ -154,20 +138,14 @@ class DatabaseEngine:
 
             self.index.decr(record[1])
 
-
         elif operation == "FLUSHDB":
             if len(record) != 1:
                 raise ValueError("Invalid FLUSHDB record.")
 
             self.index.clear()
 
-
         else:
-            raise ValueError(
-                f"Unknown database operation: {operation}"
-            )
-
-        
+            raise ValueError(f"Unknown database operation: {operation}")
 
     def set(self, key, value):
         """Store or update a key-value pair."""
@@ -185,7 +163,6 @@ class DatabaseEngine:
         """Retrieve a value from the database."""
 
         return self.index.get(key)
-    
 
     def delete(self, key):
         """Delete a key from the database."""
@@ -203,7 +180,6 @@ class DatabaseEngine:
         self.index.delete(key)
 
         return True
-    
 
     def exists(self, key):
         """Check whether a key exists."""
@@ -239,11 +215,9 @@ class DatabaseEngine:
 
         return results
 
-
     def range_keys(self, start, end):
         """Return keys within an inclusive lexicographical range."""
         return self.index.range_keys(start, end)
-
 
     def expire(self, key, seconds):
         """Set the expiration time for an existing key."""
@@ -256,22 +230,16 @@ class DatabaseEngine:
         record = ["EXPIRE", key, expiration_timestamp]
 
         # Persist expiration first.
-        
+
         self._persist(record)
 
         # Update the in-memory index.
-        return self.index.set_expiration(
-            key,
-            expiration_timestamp
-        )
-
+        return self.index.set_expiration(key, expiration_timestamp)
 
     def ttl(self, key):
         """Return the remaining lifetime of a key."""
 
         return self.index.ttl(key)
-
-
 
     def hset(self, key, field, value):
         """Create or update a hash field."""
@@ -296,20 +264,15 @@ class DatabaseEngine:
         # Update the in-memory index.
         return self.index.hset(key, field, value)
 
-
-
     def hget(self, key, field):
         """Retrieve a field from a hash."""
 
         return self.index.hget(key, field)
 
-
     def hgetall(self, key):
         """Retrieve all fields and values from a hash."""
 
         return self.index.hgetall(key)
-
-
 
     def lpush(self, key, values):
         """Insert values at the beginning of a list and persist the operation."""
@@ -332,12 +295,9 @@ class DatabaseEngine:
 
         record = ["LPUSH", key, values]
 
-        
         self._persist(record)
 
         return self.index.lpush(key, values)
-        
-
 
     def rpush(self, key, values):
         """Insert values at the end of a list and persist the operation."""
@@ -360,18 +320,14 @@ class DatabaseEngine:
 
         record = ["RPUSH", key, values]
 
-        
         self._persist(record)
 
         return self.index.rpush(key, values)
-
-
 
     def lrange(self, key, start, stop):
         """Retrieve a range of elements from a list."""
 
         return self.index.lrange(key, start, stop)
-
 
     def incr(self, key):
         """Increment a numeric value and persist the result."""
@@ -383,8 +339,6 @@ class DatabaseEngine:
 
         return new_value
 
-
-
     def decr(self, key):
         """Decrement a numeric value and persist the result."""
 
@@ -395,8 +349,6 @@ class DatabaseEngine:
 
         return new_value
 
-
-
     def flushdb(self):
         """Remove all database data and persist the operation."""
 
@@ -406,7 +358,6 @@ class DatabaseEngine:
         self.index.clear()
 
         return "OK"
-
 
     def begin(self):
         """Start a transaction."""
@@ -421,7 +372,6 @@ class DatabaseEngine:
         self.transaction_active = True
 
         return True
-
 
     def commit(self):
         """Persist all buffered operations and finish the transaction."""
@@ -438,7 +388,6 @@ class DatabaseEngine:
 
         return True
 
-
     def abort(self):
         """Discard buffered operations and restore the original index."""
 
@@ -453,9 +402,6 @@ class DatabaseEngine:
 
         return True
 
-
-    
-    
     def lpop(self, key):
         """Remove and return the first element of a list."""
 
@@ -478,7 +424,6 @@ class DatabaseEngine:
         self._persist(["LPOP", key])
 
         return self.index.lpop(key)
-
 
     def rpop(self, key):
         """Remove and return the last element of a list."""
@@ -503,13 +448,7 @@ class DatabaseEngine:
 
         return self.index.rpop(key)
 
-
-
-
     def close(self):
         """Close the database and its persistent storage."""
 
         self.storage.close()
-
-
-

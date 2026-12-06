@@ -1,4 +1,3 @@
-
 import json
 
 import pytest
@@ -29,29 +28,21 @@ def test_database_file_created(tmp_path):
 
 
 def test_append_single_record(storage):
-    '''test append method'''
+    """test append method"""
     storage.append(["SET", "name", "Agraj"])
 
     records = storage.replay()
 
-    assert records == [
-        ["SET", "name", "Agraj"]
-    ]
+    assert records == [["SET", "name", "Agraj"]]
 
 
 def test_append_multiple_records(storage):
     """test multiple records"""
-    storage.append_batch([
-        ["SET", "name", "Agraj"],
-        ["SET", "city", "Denton"]
-    ])
+    storage.append_batch([["SET", "name", "Agraj"], ["SET", "city", "Denton"]])
 
     records = storage.replay()
 
-    assert records == [
-        ["SET", "name", "Agraj"],
-        ["SET", "city", "Denton"]
-    ]
+    assert records == [["SET", "name", "Agraj"], ["SET", "city", "Denton"]]
 
 
 def test_append_preserves_existing_records(storage):
@@ -83,7 +74,6 @@ def test_append_empty_batch(storage):
     assert storage.replay() == []
 
 
-
 def test_unicode_values(storage):
     """
     test when values other than english is used
@@ -94,10 +84,7 @@ def test_unicode_values(storage):
 
     records = storage.replay()
 
-    assert records == [
-        ["SET", "greeting", "नमस्ते"]
-    ]
-
+    assert records == [["SET", "greeting", "नमस्ते"]]
 
 
 def test_recovery_from_incomplete_record(tmp_path):
@@ -116,10 +103,7 @@ def test_recovery_from_incomplete_record(tmp_path):
 
     records = storage.replay()
 
-    assert records == [
-        ["SET", "name", "Agraj"]
-    ]
-
+    assert records == [["SET", "name", "Agraj"]]
 
     storage.close()
 
@@ -128,7 +112,6 @@ def test_recovery_from_incomplete_record(tmp_path):
         content = database_file.read()
 
     assert content == b'["SET", "name", "Agraj"]\n'
-
 
 
 def test_repair_missing_final_newline(tmp_path):
@@ -140,16 +123,11 @@ def test_repair_missing_final_newline(tmp_path):
 
     storage = Storage(filename)
 
-    assert storage.replay() == [
-        ["SET", "name", "Agraj"]
-    ]
+    assert storage.replay() == [["SET", "name", "Agraj"]]
 
     storage.append(["SET", "city", "Denton"])
 
-    assert storage.replay() == [
-        ["SET", "name", "Agraj"],
-        ["SET", "city", "Denton"]
-    ]
+    assert storage.replay() == [["SET", "name", "Agraj"], ["SET", "city", "Denton"]]
 
     storage.close()
 
@@ -160,7 +138,7 @@ def test_corrupted_complete_record_raises_error(tmp_path):
 
     with open(filename, "wb") as database_file:
         database_file.write(b'["SET", "name", "Agraj"]\n')
-        database_file.write(b'not-valid-json\n')
+        database_file.write(b"not-valid-json\n")
 
     storage = Storage(filename)
 
@@ -183,5 +161,3 @@ def test_records_are_json_lines(storage):
 
     assert json.loads(lines[0]) == ["SET", "name", "Agraj"]
     assert json.loads(lines[1]) == ["SET", "city", "Denton"]
-    
-

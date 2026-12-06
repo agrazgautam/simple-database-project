@@ -1,4 +1,5 @@
 """test_engine.py"""
+
 import time
 
 import pytest
@@ -176,16 +177,10 @@ def test_unicode_persistence(tmp_path):
     assert db.get("greeting") == "नमस्ते"
 
     db.close()
-    
-
 
 
 def test_mset_multiple_pairs(database):
-    database.mset([
-        ("name", "Agraj"),
-        ("city", "Denton"),
-        ("age", "22")
-    ])
+    database.mset([("name", "Agraj"), ("city", "Denton"), ("age", "22")])
 
     assert database.get("name") == "Agraj"
     assert database.get("city") == "Denton"
@@ -194,10 +189,7 @@ def test_mset_multiple_pairs(database):
 
 def test_mset_updates_existing_keys(database):
     database.set("name", "Old")
-    database.mset([
-        ("name", "Agraj"),
-        ("city", "Denton")
-    ])
+    database.mset([("name", "Agraj"), ("city", "Denton")])
 
     assert database.get("name") == "Agraj"
     assert database.get("city") == "Denton"
@@ -208,19 +200,13 @@ def test_mget_multiple_keys(database):
     database.set("name", "Agraj")
     database.set("city", "Denton")
 
-    assert database.mget(["name", "city"]) == [
-        "Agraj",
-        "Denton"
-    ]
+    assert database.mget(["name", "city"]) == ["Agraj", "Denton"]
 
 
 def test_mget_missing_keys(database):
     database.set("name", "Agraj")
 
-    assert database.mget(["name", "unknown"]) == [
-        "Agraj",
-        None
-    ]
+    assert database.mget(["name", "unknown"]) == ["Agraj", None]
 
 
 def test_mget_preserves_requested_order(database):
@@ -228,11 +214,7 @@ def test_mget_preserves_requested_order(database):
     database.set("second", "B")
     database.set("third", "C")
 
-    assert database.mget(["third", "first", "second"]) == [
-        "C",
-        "A",
-        "B"
-    ]
+    assert database.mget(["third", "first", "second"]) == ["C", "A", "B"]
 
 
 def test_mset_recovery_after_restart(tmp_path):
@@ -240,21 +222,13 @@ def test_mset_recovery_after_restart(tmp_path):
 
     db = DatabaseEngine(filename)
 
-    db.mset([
-        ("name", "Agraj"),
-        ("city", "Denton"),
-        ("age", "22")
-    ])
+    db.mset([("name", "Agraj"), ("city", "Denton"), ("age", "22")])
 
     db.close()
 
     db = DatabaseEngine(filename)
 
-    assert db.mget(["name", "city", "age"]) == [
-        "Agraj",
-        "Denton",
-        "22"
-    ]
+    assert db.mget(["name", "city", "age"]) == ["Agraj", "Denton", "22"]
 
     db.close()
 
@@ -262,7 +236,6 @@ def test_mset_recovery_after_restart(tmp_path):
 def test_mset_empty_pairs(database):
     with pytest.raises(ValueError):
         database.mset([])
-
 
 
 def test_range_keys(database):
@@ -275,7 +248,7 @@ def test_range_keys(database):
         "banana",
         "cherry",
         "grape",
-        'END'
+        "END",
     ]
 
 
@@ -284,11 +257,7 @@ def test_range_keys_open_start(database):
     database.set("banana", "yellow")
     database.set("cherry", "red")
 
-    assert database.range_keys("", "banana") == [
-        "apple",
-        "banana",
-        'END'
-    ]
+    assert database.range_keys("", "banana") == ["apple", "banana", "END"]
 
 
 def test_range_keys_open_end(database):
@@ -296,16 +265,11 @@ def test_range_keys_open_end(database):
     database.set("banana", "yellow")
     database.set("cherry", "red")
 
-    assert database.range_keys("banana", "") == [
-        "banana",
-        "cherry",
-        'END'
-    ]
+    assert database.range_keys("banana", "") == ["banana", "cherry", "END"]
 
 
 def test_range_keys_empty_database(database):
-    assert database.range_keys("", "") == ['END']
-
+    assert database.range_keys("", "") == ["END"]
 
 
 def test_expire_existing_key(tmp_path):
@@ -353,11 +317,7 @@ def test_expired_key_stays_expired_after_restart(tmp_path):
     database.set("name", "Agraj")
 
     # Set an expiration timestamp that is already in the past.
-    database.storage.append([
-        "EXPIRE",
-        "name",
-        time.time() - 1
-    ])
+    database.storage.append(["EXPIRE", "name", time.time() - 1])
 
     database.close()
 
@@ -377,18 +337,10 @@ def test_multiple_expirations_recover_correctly(tmp_path):
     database.set("session", "abc123")
 
     # Simulate an earlier expiration that has passed.
-    database.storage.append([
-        "EXPIRE",
-        "session",
-        time.time() - 100
-    ])
+    database.storage.append(["EXPIRE", "session", time.time() - 100])
 
     # A later expiration update extends the lifetime.
-    database.storage.append([
-        "EXPIRE",
-        "session",
-        time.time() + 3600
-    ])
+    database.storage.append(["EXPIRE", "session", time.time() + 3600])
 
     database.close()
 
@@ -417,7 +369,6 @@ def test_set_overwrites_expiration_after_restart(tmp_path):
         assert database.ttl("name") == -1
     finally:
         database.close()
-
 
 
 def test_hset_new_hash(database):
@@ -514,7 +465,6 @@ def test_hset_rejects_normal_key(database):
     assert database.get("name") == "Agraj"
 
 
-
 def test_lpush(database):
     assert database.lpush("colors", ["red", "blue"]) == 2
 
@@ -532,9 +482,7 @@ def test_lpush_and_rpush(database):
     database.lpush("colors", ["green"])
     database.rpush("colors", ["yellow"])
 
-    assert database.lrange("colors", 0, -1) == [
-        "green", "red", "blue", "yellow"
-    ]
+    assert database.lrange("colors", 0, -1) == ["green", "red", "blue", "yellow"]
 
 
 def test_list_persistence(database, tmp_path):
@@ -549,9 +497,7 @@ def test_list_persistence(database, tmp_path):
 
     second_database = DatabaseEngine(filename)
 
-    assert second_database.lrange("colors", 0, -1) == [
-        "green", "red", "blue"
-    ]
+    assert second_database.lrange("colors", 0, -1) == ["green", "red", "blue"]
 
     second_database.close()
 
@@ -568,9 +514,7 @@ def test_list_update_persistence(database, tmp_path):
 
     second_database = DatabaseEngine(filename)
 
-    assert second_database.lrange("numbers", 0, -1) == [
-        "one", "two", "three"
-    ]
+    assert second_database.lrange("numbers", 0, -1) == ["one", "two", "three"]
 
     second_database.close()
 
@@ -604,8 +548,6 @@ def test_empty_lpush(database):
 def test_empty_rpush(database):
     with pytest.raises(ValueError):
         database.rpush("colors", [])
-
-
 
 
 def test_incr_existing_value(database):
@@ -696,7 +638,6 @@ def test_incr_list_wrong_type(database):
         database.incr("tasks")
 
 
-
 def test_incr_preserves_ttl_after_restart(tmp_path):
 
     filename = str(tmp_path / "incr_ttl.db")
@@ -750,7 +691,6 @@ def test_decr_preserves_ttl_after_restart(tmp_path):
     second_database.close()
 
 
-
 def test_flushdb_removes_all_keys(database):
     database.set("name", "Agraj")
     database.set("age", "22")
@@ -781,7 +721,6 @@ def test_flushdb_removes_expirations(database):
     assert database.ttl("session") == -2
 
 
-
 def test_flushdb_persists_after_restart(tmp_path):
     filename = str(tmp_path / "flushdb.db")
 
@@ -801,7 +740,6 @@ def test_flushdb_persists_after_restart(tmp_path):
     assert second_database.lrange("tasks", 0, -1) == []
 
     second_database.close()
-
 
 
 def test_database_works_after_flushdb(database):
@@ -850,7 +788,6 @@ def test_commit_transaction(database):
     assert database.transaction_active is False
 
 
-
 def test_transaction_reads_own_writes(database):
     database.begin()
 
@@ -859,8 +796,6 @@ def test_transaction_reads_own_writes(database):
     assert database.get("name") == "Agraj"
 
     database.abort()
-
-
 
 
 def test_commit_persists_after_restart(tmp_path):
@@ -881,7 +816,6 @@ def test_commit_persists_after_restart(tmp_path):
     assert second_database.get("age") == "22"
 
     second_database.close()
-
 
 
 def test_abort_does_not_persist_after_restart(tmp_path):
@@ -934,7 +868,6 @@ def test_abort_without_transaction_rejected(database):
         pass
 
 
-
 def test_lpop(database):
     database.rpush("tasks", ["task1", "task2", "task3"])
 
@@ -969,7 +902,6 @@ def test_rpop_last_element(database):
 
     assert database.rpop("tasks") == "task1"
     assert database.rpop("tasks") is None
-
 
 
 def test_lpop_wrong_type(database):

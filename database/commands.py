@@ -1,6 +1,7 @@
 """
 commands.py
 """
+
 import shlex
 
 
@@ -12,7 +13,6 @@ class CommandHandler:
 
     def __init__(self, engine):
         self.engine = engine
-
 
     def execute(self, command):
         """Parse and execute a command."""
@@ -33,7 +33,6 @@ class CommandHandler:
 
             return self._set([parts[1], parts[2]])
 
-
         # arguments = command.split()[1:]
         arguments = shlex.split(command)[1:]
 
@@ -47,8 +46,6 @@ class CommandHandler:
         elif operation == "ABORT":
             return self._abort(arguments)
 
-        
-
         # MSET
         if operation == "MSET":
             return self._parse_mset(arguments)
@@ -59,20 +56,16 @@ class CommandHandler:
                 return "ERROR: Usage: MGET <key1> [key2 ...]"
 
             return self._mget(arguments)
-        
 
         # GET command
         elif operation == "GET":
             return self._get(arguments)
-        
 
         elif operation == "DEL":
             return self._delete(arguments)
-        
 
         elif operation == "EXISTS":
             return self._exists(arguments)
-        
 
         elif operation == "RANGE":
             range_arguments = shlex.split(command)[1:]
@@ -81,8 +74,7 @@ class CommandHandler:
                 return 'ERROR: Usage: RANGE "<start>" "<end>"'
 
             return self._range(range_arguments)
-        
-        
+
         elif operation == "EXIT":
             if arguments:
                 return "ERROR: EXIT takes no arguments."
@@ -91,23 +83,18 @@ class CommandHandler:
 
         elif operation == "EXPIRE":
             return self._expire(arguments)
-        
 
         elif operation == "TTL":
             return self._ttl(arguments)
 
-
         elif operation == "HSET":
             return self._hset(arguments)
-        
 
         elif operation == "HGET":
             return self._hget(arguments)
-        
 
         elif operation == "HGETALL":
             return self._hgetall(arguments)
-
 
         elif operation == "LPUSH":
             return self._lpush(arguments)
@@ -120,11 +107,9 @@ class CommandHandler:
 
         elif operation == "RPOP":
             return self._rpop(arguments)
-        
 
         elif operation == "LRANGE":
             return self._lrange(arguments)
-
 
         elif operation == "INCR":
             return self._incr(arguments)
@@ -132,14 +117,11 @@ class CommandHandler:
         elif operation == "DECR":
             return self._decr(arguments)
 
-
         elif operation == "FLUSHDB":
             return self._flushdb(arguments)
 
-
         else:
             return f"ERROR: Unknown command '{operation}'."
-        
 
     def _set(self, arguments):
         """Execute SET key value."""
@@ -152,7 +134,6 @@ class CommandHandler:
         self.engine.set(key, value)
 
         return "OK"
-
 
     def _get(self, arguments):
         """Execute GET key."""
@@ -168,7 +149,6 @@ class CommandHandler:
 
         return value
 
-
     def _delete(self, arguments):
         """Execute DEL key."""
 
@@ -178,7 +158,6 @@ class CommandHandler:
         deleted = self.engine.delete(arguments[0])
 
         return "1" if deleted else "0"
-
 
     def _exists(self, arguments):
         """Execute EXISTS key."""
@@ -190,16 +169,11 @@ class CommandHandler:
 
         return "1" if exists else "0"
 
-
-
     def _parse_mset(self, arguments):
         """Validate and parse MSET arguments."""
 
         if len(arguments) < 2 or len(arguments) % 2 != 0:
-            return (
-                "ERROR: Usage: "
-                "MSET <key1> <value1> [key2 value2 ...]"
-            )
+            return "ERROR: Usage: MSET <key1> <value1> [key2 value2 ...]"
 
         pairs = []
 
@@ -226,7 +200,6 @@ class CommandHandler:
             results.append("nil" if value is None else value)
 
         return "\n".join(results)
-    
 
     def _range(self, arguments):
         """Return keys within the specified range."""
@@ -241,7 +214,6 @@ class CommandHandler:
 
         return "\n".join(keys)
 
-
     def _expire(self, arguments):
         """Set expiration time for an existing key."""
 
@@ -254,7 +226,6 @@ class CommandHandler:
             seconds = int(arguments[1])
         except ValueError:
             return "ERROR: Expiration time must be a positive integer."
-        
 
         if seconds <= 0:
             return "ERROR: Expiration time must be a positive integer."
@@ -263,8 +234,6 @@ class CommandHandler:
 
         return "1" if expired else "0"
 
-    
-
     def _ttl(self, arguments):
         """Return the remaining lifetime of a key."""
 
@@ -272,8 +241,6 @@ class CommandHandler:
             return "ERROR: Usage: TTL <key>"
 
         return str(self.engine.ttl(arguments[0]))
-
-
 
     def _hset(self, arguments):
         """Create or update a hash field."""
@@ -288,8 +255,6 @@ class CommandHandler:
         result = self.engine.hset(key, field, value)
 
         return str(result)
-
-
 
     def _hget(self, arguments):
         """Retrieve a value from a hash field."""
@@ -307,8 +272,6 @@ class CommandHandler:
             return None
 
         return str(result)
-
-
 
     def _hgetall(self, arguments):
         """Retrieve all fields and values from a hash."""
@@ -331,7 +294,6 @@ class CommandHandler:
 
         return "\n".join(output)
 
-
     def _lpush(self, arguments):
         """Insert values at the beginning of a list."""
 
@@ -345,7 +307,6 @@ class CommandHandler:
 
         return str(result)
 
-
     def _rpush(self, arguments):
         """Insert values at the end of a list."""
 
@@ -358,8 +319,6 @@ class CommandHandler:
         result = self.engine.rpush(key, values)
 
         return str(result)
-    
-
 
     def _lrange(self, arguments):
         """Retrieve a range of elements from a list."""
@@ -383,7 +342,6 @@ class CommandHandler:
 
         return "\n".join(str(value) for value in results)
 
-
     def _incr(self, arguments):
         """Increment a numeric value."""
 
@@ -393,7 +351,6 @@ class CommandHandler:
         result = self.engine.incr(arguments[0])
 
         return str(result)
-
 
     def _decr(self, arguments):
         """Decrement a numeric value."""
@@ -405,8 +362,6 @@ class CommandHandler:
 
         return str(result)
 
-
-
     def _flushdb(self, arguments):
         """Remove all keys from the database."""
 
@@ -414,7 +369,6 @@ class CommandHandler:
             return "ERROR: FLUSHDB does not accept arguments"
 
         return self.engine.flushdb()
-
 
     def _begin(self, arguments):
         """Start a transaction."""
@@ -429,7 +383,6 @@ class CommandHandler:
 
         return "OK"
 
-
     def _commit(self, arguments):
         """Commit the active transaction."""
 
@@ -442,7 +395,6 @@ class CommandHandler:
             return f"ERROR: {error}"
 
         return "OK"
-
 
     def _abort(self, arguments):
         """Abort the active transaction."""
@@ -457,8 +409,6 @@ class CommandHandler:
 
         return "OK"
 
-
-    
     def _lpop(self, arguments):
         """Remove and return the first element of a list."""
 
@@ -477,7 +427,6 @@ class CommandHandler:
 
         return result
 
-
     def _rpop(self, arguments):
         """Remove and return the last element of a list."""
 
@@ -495,5 +444,3 @@ class CommandHandler:
             return None
 
         return result
-
-

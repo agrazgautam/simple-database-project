@@ -1,7 +1,6 @@
-'''
+"""
 storage.py
-'''
-
+"""
 
 import json
 import os
@@ -22,33 +21,25 @@ class Storage:
         # Create the database file if it does not exist.
         self.file = open(self.filename, "ab")
 
-
     def append(self, record):
         """Append one record and synchronize it to disk."""
 
         self.append_batch([record])
 
-
     def append_batch(self, records):
         """Append multiple records in one write operation."""
-
 
         if not records:
             return
 
         serialized_records = []
 
-
         for record in records:
             if not isinstance(record, list) or not record:
-                raise ValueError(
-                    "Each record must be a non-empty list."
-                )
+                raise ValueError("Each record must be a non-empty list.")
 
             serialized = json.dumps(record, ensure_ascii=False)
-            serialized_records.append(
-                serialized.encode("utf-8") + b"\n"
-            )
+            serialized_records.append(serialized.encode("utf-8") + b"\n")
 
         data = b"".join(serialized_records)
 
@@ -56,8 +47,6 @@ class Storage:
             self.file.write(data)
             self.file.flush()
             os.fsync(self.file.fileno())
-
-
 
     def replay(self):
         """Read all valid records from the database file."""
@@ -67,7 +56,6 @@ class Storage:
         last_line_terminated = True
 
         with open(self.filename, "rb") as database_file:
-
             while True:
                 line = database_file.readline()
 
@@ -84,12 +72,7 @@ class Storage:
                     valid_end = database_file.tell()
                     last_line_terminated = line.endswith(b"\n")
 
-                except (
-                    json.JSONDecodeError,
-                    UnicodeDecodeError,
-                    ValueError
-                ) as error:
-
+                except (json.JSONDecodeError, UnicodeDecodeError, ValueError) as error:
                     # Discard an incomplete final record.
                     if not line.endswith(b"\n"):
                         break
@@ -97,7 +80,6 @@ class Storage:
                     raise ValueError(
                         f"Corrupted database record near byte {valid_end}."
                     ) from error
-                
 
         # Remove an incomplete final record.
         if os.path.getsize(self.filename) > valid_end:
@@ -105,7 +87,6 @@ class Storage:
                 database_file.truncate(valid_end)
                 database_file.flush()
                 os.fsync(database_file.fileno())
-
 
         # Repair a valid final record without a newline.
         elif records and not last_line_terminated:
@@ -115,7 +96,6 @@ class Storage:
                 os.fsync(database_file.fileno())
 
         return records
-
 
     def close(self):
         """Flush and close the database file."""
